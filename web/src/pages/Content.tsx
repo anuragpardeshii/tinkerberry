@@ -348,7 +348,7 @@ export function Information({
       parts: [
         [
           "Orders and enquiries",
-          "Demo checkout stores the contact and address details you submit in the project’s MongoDB database. Use the sample-details button if you do not want to enter personal data. Enquiries and newsletter consent are saved in the studio inbox.",
+          "Demo checkout stores the contact and address details you submit in the store’s database. Use the sample-details button if you do not want to enter personal data. Enquiries and newsletter consent are saved in the studio inbox.",
         ],
         [
           "Your browser",
@@ -398,7 +398,7 @@ export function Information({
         ],
         [
           "Try the studio",
-          "The local preview includes a demo studio sign-in. Create a draft listing, upload your own photo, set a price and stock, submit for review and publish it. Changes are saved to MongoDB.",
+          "The local preview includes a demo studio sign-in. Create a draft listing, upload your own photo, set a price and stock, submit for review and publish it. Your changes are saved for the next time you visit.",
         ],
         [
           "Original, illustrative products",

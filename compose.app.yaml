@@ -1,14 +1,13 @@
-# Optional single-container app plus the isolated development Mongo replica set.
+# Optional single-container app plus the isolated development PostgreSQL database.
 # Local demonstration only: the demo studio is intentionally accessible without credentials.
 services:
   app:
     build: .
     ports: ["127.0.0.1:8080:8080"]
     depends_on:
-      mongo-init: {condition: service_completed_successfully}
+      postgres: {condition: service_healthy}
     environment:
-      MONGODB_URI: mongodb://mongo:27017/?replicaSet=rs0&directConnection=true
-      MONGODB_DATABASE: tinkerberry
+      DATABASE_URL: postgres://tinkerberry:tinkerberry_local@postgres:5432/tinkerberry?sslmode=disable
       APP_ORIGIN: http://localhost:8080,http://127.0.0.1:8080
       ADMIN_EMAIL: admin@tinkerberry.local
       DEMO_MODE: "true"

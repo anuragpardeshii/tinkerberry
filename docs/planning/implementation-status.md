@@ -9,14 +9,14 @@ flowchart LR
   Customer[Customer storefront] --> React[React + TypeScript]
   Owner[Owner studio] --> React
   React --> Go[Go HTTP API]
-  Go --> Mongo[(MongoDB replica set)]
+  Go --> Postgres[(PostgreSQL 17)]
   Go --> Media[Private local media directory]
   Go --> Build[Built React assets]
 ```
 
 The React application uses Vite and React Router. The studio loads as a separate route chunk. Development proxies `/api` and `/uploads` to Go; the compiled Go service serves the static React application in a single-origin deployment. There is no Node service in the deployed runtime. Next.js/server-rendered product SEO from the original plan is deferred.
 
-Go uses its standard HTTP router, bcrypt password verification, cryptographically random session/order tokens and the official MongoDB Go v2 driver. Money is stored in integer paise. The single-member local replica set supports real multi-document transactions; it is not a high-availability database configuration.
+Go uses its standard HTTP router, bcrypt password verification, cryptographically random session/order tokens and the pgx v5 PostgreSQL driver and a bounded connection pool. Money is stored in integer paise. PostgreSQL transactions commit orders and stock changes atomically. Row locks acquired in product-ID order prevent overselling and opposite-cart deadlocks. Transaction-scoped advisory locks serialize repeated idempotency keys.
 
 ## Delivered journeys
 
@@ -34,9 +34,9 @@ Go uses its standard HTTP router, bcrypt password verification, cryptographicall
 
 ## Data and consistency
 
-Collections: `products`, `orders`, `sessions`, `stock_movements`, `enquiries`, `audit`.
+Tables: `products`, `orders`, `sessions`, `stock_movements`, `enquiries`, `audit`.
 
-Products retain a draft and a `live` content snapshot in one document. Public reads return the live snapshot; unpublished new products and archived products are excluded. A previously published listing retains its existing content during draft edits or review. SKU and URL are immutable after first publication. Upload visibility follows published usage. Archived edits remain archived.
+Products retain a draft and a `live` content snapshot in one row using JSONB. Public reads return the live snapshot; unpublished new products and archived products are excluded. A previously published listing retains its existing content during draft edits or review. SKU and URL are immutable after first publication. Upload visibility follows published usage. Archived edits remain archived.
 
 Every product has a revision. Editing, publishing and archiving require that revision. Orders also advance the revision when stock changes, so an old admin screen cannot overwrite a more recent stock deduction. Editing an inventory value changes available stock immediately, independently of content publication.
 
@@ -69,7 +69,7 @@ All application routes live under `/api/v1`. Mutating requests must include an a
 | GET/PATCH | `/admin/enquiries[/:id]` | Latest 200 messages / resolve or reopen |
 | GET | `/admin/audit` | Latest 200 activity records |
 
-Admin routes require a valid server-side session. Session cookies are HttpOnly, SameSite Strict, expire after eight hours, and require Secure in production mode. Session records use hashed tokens, an expiry check and MongoDB TTL cleanup. There are no secrets in the React bundle. Unknown orders return 404 even when an ID exists but the token is wrong.
+Admin routes require a valid server-side session. Session cookies are HttpOnly, SameSite Strict, expire after eight hours, and require Secure in production mode. Session records use hashed tokens, an expiry check and expired-session cleanup on successful sign-in. There are no secrets in the React bundle. Unknown orders return 404 even when an ID exists but the token is wrong.
 
 Local uploads persist on disk outside the public frontend directory. Public access is checked against visible published listings. Production needs object storage, orphan-media cleanup, malware/asset scanning appropriate to the deployment, and a strategy for retained order-image access after a listing is archived.
 
@@ -80,7 +80,7 @@ Local uploads persist on disk outside the public frontend directory. Public acce
 3. **Delivery operations:** courier account, live pincode serviceability and rates, shipment creation, AWB/tracking webhooks, address issues, return/RTO lifecycle and notifications.
 4. **Accounts and communications:** staff invite/roles, MFA/SSO, password rotation/revocation, customer account/recovery if desired, transactional email and consent/unsubscribe workflows.
 5. **Business operations:** tax treatment/invoices approved by the owner, promotions/bundles, variants, returns inspection, supplier documents and batch inventory if needed.
-6. **Infrastructure:** authenticated managed MongoDB, object storage/CDN, HTTPS, secrets management, backups with restore drill, monitoring, distributed rate limits, pagination/search indexes, atomic audit/outbox and deployment automation.
+6. **Infrastructure:** authenticated managed PostgreSQL, object storage/CDN, HTTPS, secrets management, backups with restore drill, monitoring, distributed rate limits, pagination/search indexes, atomic audit/outbox and deployment automation.
 7. **Discovery and launch QA:** SSR or prerendered product/category metadata, sitemap/canonical/product structured data, verified crawl behavior, analytics consent decisions, accessibility and security review, load testing and payment/courier sandbox acceptance.
 
 ## Design and source ownership
@@ -92,10 +92,24 @@ The brand deliberately speaks to parents while celebrating children's creativity
 ## Verification performed
 
 - TypeScript strict compilation and Vite production build passed.
-- `go test -race ./...` with an actual isolated MongoDB replica set passed, including concurrent last-unit purchasing and transaction rollback. `go vet ./...` passed.
+- `go test -race ./...` with an actual PostgreSQL database with isolated test schemas passed, including concurrent last-unit purchasing and transaction rollback. `go vet ./...` passed.
 - Browser end-to-end flow passed through browsing, saved items, comparison, gift matching, a new listing, publication, private edits, gift-wrapped checkout, protected order access, fulfilment and support inbox.
 - Eight primary customer/admin routes were checked at a 390 px mobile viewport with no horizontal document overflow.
 - Axe's WCAG 2 A/AA and WCAG 2.1 AA rules found no violations on home, catalogue, product detail, gift finder, contact and admin overview after contrast fixes. This is an automated check, not a claim of complete accessibility conformance or a screen-reader audit.
 - Desktop/mobile storefront, admin, editor and order screenshots are saved in `test-results/` on this workspace.
 - The complete browser journey also passed against the production frontend served by Go on port 8080.
-- `npm start` and the MongoDB primary-readiness check were verified. The multi-stage Docker image built successfully and its running container passed API, published-catalogue, protected-admin, frontend/font and studio-login smoke checks.
+- The earlier MongoDB version passed Docker build/runtime smoke checks. PostgreSQL-specific verification is recorded below; earlier container checks are not evidence for the new database version.
+
+## PostgreSQL migration
+
+The confirmed stack is React + Go + PostgreSQL, superseding the original plan's MongoDB sections. SQL migrations live in `server/internal/shop/migrations` and run atomically under a startup advisory lock. Unique SKU/slug/idempotency constraints, nonnegative stock constraints and stock-ledger foreign keys enforce core invariants. Product editorial data and order snapshots use JSONB while searchable identities, inventory, revisions, timestamps, sessions, enquiries and audit metadata use SQL columns. The current MVP still loads at most 500 listings / 200 orders.
+
+A read-only Mongo export script and atomic empty-destination importer preserve IDs, drafts/live snapshots, inventory, orders (including access hashes), enquiries and history. Admin sessions are invalidated at cutover. Existing Mongo data is not deleted. See [migration instructions](../postgresql-migration.md).
+
+PostgreSQL cutover verification (18 December 2026):
+
+- Go race-enabled integration tests and `go vet` passed, including concurrent last-unit purchases, identical-key retries, opposite-order carts, cancellation exactly once, SQL constraints, repeatable startup migrations, and import rollback/access preservation.
+- React production build, Vercel routing tests and BSON export regression tests passed.
+- Full browser flow passed against PostgreSQL: storefront, listing publication/private drafts, checkout, order privacy/fulfilment, support inbox and eight mobile routes.
+- Local import preserved and field-compared 12 listings, 3 historical demo orders, 3 enquiries, 28 audit entries and 3 stock movements. Original MongoDB data remains intact; the private temporary export was removed. Browser tests subsequently add their own labelled sample records.
+- The updated Docker image built successfully and passed PostgreSQL startup, health, catalogue, frontend and protected-admin smoke checks. Hosted Vercel/Render services have not been provisioned or redeployed as part of this migration.

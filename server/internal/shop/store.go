@@ -4,21 +4,24 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
+	"embed"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"sort"
 	"strings"
 	"time"
 
-	"go.mongodb.org/mongo-driver/v2/bson"
-	"go.mongodb.org/mongo-driver/v2/mongo"
-	"go.mongodb.org/mongo-driver/v2/mongo/options"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-type Store struct {
-	DB     *mongo.Database
-	Client *mongo.Client
-}
+//go:embed migrations/*.sql
+var migrations embed.FS
+
+type Store struct{ DB *pgxpool.Pool }
 
 func ID() string {
 	b := make([]byte, 16)
@@ -28,51 +31,124 @@ func ID() string {
 	return hex.EncodeToString(b)
 }
 func Hash(s string) string { h := sha256.Sum256([]byte(s)); return hex.EncodeToString(h[:]) }
-func NewStore(ctx context.Context, uri, db string) (*Store, error) {
-	client, err := mongo.Connect(options.Client().ApplyURI(uri).SetServerSelectionTimeout(5 * time.Second))
+func duplicateKey(err error) bool {
+	var e *pgconn.PgError
+	return errors.As(err, &e) && e.Code == "23505"
+}
+
+func NewStore(ctx context.Context, uri string) (*Store, error) {
+	cfg, err := pgxpool.ParseConfig(uri)
 	if err != nil {
 		return nil, err
 	}
-	if err = client.Ping(ctx, nil); err != nil {
+	cfg.MaxConns = 10
+	cfg.ConnConfig.ConnectTimeout = 5 * time.Second
+	db, err := pgxpool.NewWithConfig(ctx, cfg)
+	if err != nil {
 		return nil, err
 	}
-	s := &Store{DB: client.Database(db), Client: client}
-	indexes := map[string][]mongo.IndexModel{
-		"products": {{Keys: bson.D{{Key: "slug", Value: 1}}, Options: options.Index().SetUnique(true)}, {Keys: bson.D{{Key: "sku", Value: 1}}, Options: options.Index().SetUnique(true)}},
-		"orders":   {{Keys: bson.D{{Key: "idempotencyKey", Value: 1}}, Options: options.Index().SetUnique(true)}, {Keys: bson.D{{Key: "createdAt", Value: -1}}}},
-		"sessions": {{Keys: bson.D{{Key: "expiresAt", Value: 1}}, Options: options.Index().SetExpireAfterSeconds(0)}},
-		"audit":    {{Keys: bson.D{{Key: "at", Value: -1}}}},
+	s := &Store{DB: db}
+	if err = db.Ping(ctx); err == nil {
+		err = s.migrate(ctx)
 	}
-	for c, i := range indexes {
-		if _, err = s.DB.Collection(c).Indexes().CreateMany(ctx, i); err != nil {
-			return nil, err
-		}
+	if err != nil {
+		db.Close()
+		return nil, err
 	}
 	return s, nil
 }
-func (s *Store) Products(ctx context.Context, admin bool) ([]Product, error) {
-	filter := bson.M{}
-	if !admin {
-		filter["live"] = bson.M{"$ne": nil}
-		filter["status"] = bson.M{"$ne": "archived"}
+func (s *Store) Close() { s.DB.Close() }
+func (s *Store) transaction(ctx context.Context, fn func(pgx.Tx) error) error {
+	tx, err := s.DB.Begin(ctx)
+	if err != nil {
+		return err
 	}
-	cur, err := s.DB.Collection("products").Find(ctx, filter, options.Find().SetSort(bson.D{{Key: "updatedAt", Value: -1}}).SetLimit(500))
+	defer tx.Rollback(context.Background())
+	if err = fn(tx); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
+}
+func (s *Store) migrate(ctx context.Context) error {
+	return s.transaction(ctx, func(tx pgx.Tx) error {
+		// Serialize startup migrations across API replicas. DDL and version are atomic.
+		if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(824721903)"); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, "CREATE TABLE IF NOT EXISTS schema_migrations (version text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())"); err != nil {
+			return err
+		}
+		files, err := migrations.ReadDir("migrations")
+		if err != nil {
+			return err
+		}
+		for _, file := range files {
+			var exists bool
+			if err = tx.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM schema_migrations WHERE version=$1)", file.Name()).Scan(&exists); err != nil {
+				return err
+			}
+			if exists {
+				continue
+			}
+			sql, err := migrations.ReadFile("migrations/" + file.Name())
+			if err != nil {
+				return err
+			}
+			if _, err = tx.Exec(ctx, string(sql)); err != nil {
+				return err
+			}
+			if _, err = tx.Exec(ctx, "INSERT INTO schema_migrations(version) VALUES($1)", file.Name()); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+const productColumns = "id, data, live, stock, status, revision, updated_at"
+
+func scanProduct(row pgx.Row) (Product, error) {
+	var p Product
+	err := row.Scan(&p.ID, &p.ProductData, &p.Live, &p.Stock, &p.Status, &p.Revision, &p.UpdatedAt)
+	return p, err
+}
+func insertProduct(ctx context.Context, tx pgx.Tx, p Product, seed bool) error {
+	query := "INSERT INTO products(id,data,live,stock,status,revision,updated_at) VALUES($1,$2,$3,$4,$5,$6,$7)"
+	if seed {
+		query += " ON CONFLICT(id) DO NOTHING"
+	}
+	_, err := tx.Exec(ctx, query, p.ID, p.ProductData, p.Live, p.Stock, p.Status, p.Revision, p.UpdatedAt)
+	return err
+}
+func updateProduct(ctx context.Context, tx pgx.Tx, p Product) error {
+	_, err := tx.Exec(ctx, "UPDATE products SET data=$2, live=$3, stock=$4, status=$5, revision=$6, updated_at=$7 WHERE id=$1", p.ID, p.ProductData, p.Live, p.Stock, p.Status, p.Revision, p.UpdatedAt)
+	return err
+}
+func (s *Store) Products(ctx context.Context, admin bool) ([]Product, error) {
+	q := "SELECT " + productColumns + " FROM products"
+	if !admin {
+		q += " WHERE live IS NOT NULL AND status <> 'archived'"
+	}
+	q += " ORDER BY updated_at DESC, id LIMIT 500"
+	rows, err := s.DB.Query(ctx, q)
 	if err != nil {
 		return nil, err
 	}
-	defer cur.Close(ctx)
+	defer rows.Close()
 	out := []Product{}
-	if err = cur.All(ctx, &out); err != nil {
-		return nil, err
-	}
-	if !admin {
-		for i := range out {
-			out[i].ProductData = *out[i].Live
-			out[i].Status = "published"
-			out[i].Live = nil
+	for rows.Next() {
+		p, err := scanProduct(rows)
+		if err != nil {
+			return nil, err
 		}
+		if !admin {
+			p.ProductData = *p.Live
+			p.Live = nil
+			p.Status = "published"
+		}
+		out = append(out, p)
 	}
-	return out, nil
+	return out, rows.Err()
 }
 func (s *Store) SaveProduct(ctx context.Context, id string, in ProductInput) (Product, error) {
 	in.Name = strings.TrimSpace(in.Name)
@@ -81,9 +157,9 @@ func (s *Store) SaveProduct(ctx context.Context, id string, in ProductInput) (Pr
 	in.Materials = strings.TrimSpace(in.Materials)
 	clean := func(list []string) []string {
 		out := []string{}
-		for _, value := range list {
-			if value = strings.TrimSpace(value); value != "" {
-				out = append(out, value)
+		for _, v := range list {
+			if v = strings.TrimSpace(v); v != "" {
+				out = append(out, v)
 			}
 		}
 		return out
@@ -94,24 +170,24 @@ func (s *Store) SaveProduct(ctx context.Context, id string, in ProductInput) (Pr
 	if err := ValidateProduct(in, false); err != nil {
 		return Product{}, err
 	}
-	if id == "" {
-		p := Product{ID: ID(), ProductData: in.ProductData, Stock: in.Stock, Status: "draft", Revision: 1, UpdatedAt: time.Now().UTC()}
-		_, err := s.DB.Collection("products").InsertOne(ctx, p)
-		return p, err
-	}
-	session, err := s.Client.StartSession()
-	if err != nil {
-		return Product{}, err
-	}
-	defer session.EndSession(ctx)
 	var out Product
-	_, err = session.WithTransaction(ctx, func(tx context.Context) (any, error) {
-		var old Product
-		if err := s.DB.Collection("products").FindOne(tx, bson.M{"_id": id, "revision": in.Revision}).Decode(&old); err != nil {
-			return nil, ErrConflict
+	err := s.transaction(ctx, func(tx pgx.Tx) error {
+		if id == "" {
+			out = Product{ID: ID(), ProductData: in.ProductData, Stock: in.Stock, Status: "draft", Revision: 1, UpdatedAt: time.Now().UTC()}
+			return insertProduct(ctx, tx, out, false)
+		}
+		old, err := scanProduct(tx.QueryRow(ctx, "SELECT "+productColumns+" FROM products WHERE id=$1 FOR UPDATE", id))
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrConflict
+		}
+		if err != nil {
+			return err
+		}
+		if old.Revision != in.Revision {
+			return ErrConflict
 		}
 		if old.Live != nil && (in.Slug != old.Live.Slug || in.SKU != old.Live.SKU) {
-			return nil, invalid("URL and SKU cannot change after first publication; create a new listing instead")
+			return invalid("URL and SKU cannot change after first publication; create a new listing instead")
 		}
 		out = old
 		out.ProductData = in.ProductData
@@ -122,53 +198,74 @@ func (s *Store) SaveProduct(ctx context.Context, id string, in ProductInput) (Pr
 		if old.Status == "archived" {
 			out.Status = "archived"
 		}
-		res, err := s.DB.Collection("products").ReplaceOne(tx, bson.M{"_id": id, "revision": in.Revision}, out)
-		if err != nil {
-			return nil, err
-		}
-		if res.ModifiedCount != 1 {
-			return nil, ErrConflict
+		if err = updateProduct(ctx, tx, out); err != nil {
+			return err
 		}
 		if in.Stock != old.Stock {
-			_, err = s.DB.Collection("stock_movements").InsertOne(tx, bson.M{"productId": id, "delta": in.Stock - old.Stock, "reason": "staff adjustment", "at": time.Now().UTC()})
-			if err != nil {
-				return nil, err
-			}
+			return stockMovement(ctx, tx, id, "", in.Stock-old.Stock, "staff adjustment")
 		}
-		return nil, nil
+		return nil
 	})
 	return out, err
 }
 func (s *Store) Publish(ctx context.Context, id string, revision int, action string) (Product, error) {
 	var p Product
-	if err := s.DB.Collection("products").FindOne(ctx, bson.M{"_id": id, "revision": revision}).Decode(&p); err != nil {
-		return p, ErrConflict
-	}
-	switch action {
-	case "publish":
-		if err := ValidateProduct(ProductInput{ProductData: p.ProductData, Stock: p.Stock}, true); err != nil {
-			return p, err
+	err := s.transaction(ctx, func(tx pgx.Tx) error {
+		var err error
+		p, err = scanProduct(tx.QueryRow(ctx, "SELECT "+productColumns+" FROM products WHERE id=$1 FOR UPDATE", id))
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrConflict
 		}
-		live := p.ProductData
-		p.Live = &live
-		p.Status = "published"
-	case "archive":
-		p.Status = "archived"
-	case "review":
-		if p.Status == "archived" {
-			return p, invalid("publish this archived listing explicitly to restore it")
+		if err != nil {
+			return err
 		}
-		p.Status = "in_review"
-	default:
-		return p, invalid("unknown action")
-	}
-	p.Revision++
-	p.UpdatedAt = time.Now().UTC()
-	res, err := s.DB.Collection("products").ReplaceOne(ctx, bson.M{"_id": id, "revision": revision}, p)
-	if err == nil && res.ModifiedCount != 1 {
-		err = ErrConflict
-	}
+		if p.Revision != revision {
+			return ErrConflict
+		}
+		switch action {
+		case "publish":
+			if err = ValidateProduct(ProductInput{ProductData: p.ProductData, Stock: p.Stock}, true); err != nil {
+				return err
+			}
+			live := p.ProductData
+			p.Live = &live
+			p.Status = "published"
+		case "archive":
+			p.Status = "archived"
+		case "review":
+			if p.Status == "archived" {
+				return invalid("publish this archived listing explicitly to restore it")
+			}
+			p.Status = "in_review"
+		default:
+			return invalid("unknown action")
+		}
+		p.Revision++
+		p.UpdatedAt = time.Now().UTC()
+		return updateProduct(ctx, tx, p)
+	})
 	return p, err
+}
+func stockMovement(ctx context.Context, tx pgx.Tx, productID, orderID string, delta int, reason string) error {
+	_, err := tx.Exec(ctx, "INSERT INTO stock_movements(id,product_id,order_id,delta,reason,at) VALUES($1,$2,NULLIF($3,''),$4,$5,$6)", ID(), productID, orderID, delta, reason, time.Now().UTC())
+	return err
+}
+
+const orderColumns = "data, token_hash, idempotency_key, request_hash"
+
+func scanOrder(row pgx.Row) (Order, error) {
+	var o Order
+	var raw []byte
+	err := row.Scan(&raw, &o.TokenHash, &o.IdempotencyKey, &o.RequestHash)
+	if err != nil {
+		return o, err
+	}
+	err = json.Unmarshal(raw, &o)
+	return o, err
+}
+func insertOrder(ctx context.Context, tx pgx.Tx, o Order) error {
+	_, err := tx.Exec(ctx, "INSERT INTO orders(id,data,token_hash,idempotency_key,request_hash,created_at) VALUES($1,$2,$3,$4,$5,$6)", o.ID, o, o.TokenHash, o.IdempotencyKey, o.RequestHash, o.CreatedAt)
+	return err
 }
 func (s *Store) CreateOrder(ctx context.Context, in CheckoutInput, key, token string) (Order, error) {
 	var out Order
@@ -177,131 +274,137 @@ func (s *Store) CreateOrder(ctx context.Context, in CheckoutInput, key, token st
 	}
 	raw, _ := json.Marshal(in)
 	requestHash := Hash(string(raw))
-	var existing Order
-	if err := s.DB.Collection("orders").FindOne(ctx, bson.M{"idempotencyKey": key}).Decode(&existing); err == nil {
-		if existing.RequestHash != requestHash || existing.TokenHash != Hash(token) {
-			return out, ErrConflict
+	err := s.transaction(ctx, func(tx pgx.Tx) error {
+		// Same-key retries wait before reading inventory, including a last-unit order.
+		if _, err := tx.Exec(ctx, "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", key); err != nil {
+			return err
 		}
-		return existing, nil
-	}
-	session, err := s.Client.StartSession()
-	if err != nil {
-		return out, err
-	}
-	defer session.EndSession(ctx)
-	orderID := ID()
-	now := time.Now().UTC()
-	_, err = session.WithTransaction(ctx, func(tx context.Context) (any, error) {
-		out = Order{ID: orderID, Number: "TB-" + strings.ToUpper(orderID[:8]), Customer: in.Customer, Lines: []OrderLine{}, Currency: "INR", Status: "placed", PaymentStatus: "demo", Demo: true, CreatedAt: now, Timeline: []TimelineEvent{{Status: "placed", At: now}}, TokenHash: Hash(token), IdempotencyKey: key, RequestHash: requestHash, GiftMessage: in.GiftMessage}
-		for _, line := range in.Lines {
-			var p Product
-			err := s.DB.Collection("products").FindOne(tx, bson.M{"_id": line.ProductID, "status": bson.M{"$ne": "archived"}, "live": bson.M{"$ne": nil}, "stock": bson.M{"$gte": line.Quantity}}).Decode(&p)
-			if err != nil {
-				return nil, ErrStock
+		existing, err := scanOrder(tx.QueryRow(ctx, "SELECT "+orderColumns+" FROM orders WHERE idempotency_key=$1", key))
+		if err == nil {
+			if existing.RequestHash != requestHash || existing.TokenHash != Hash(token) {
+				return ErrConflict
 			}
+			out = existing
+			return nil
+		}
+		if !errors.Is(err, pgx.ErrNoRows) {
+			return err
+		}
+		now := time.Now().UTC()
+		orderID := ID()
+		out = Order{ID: orderID, Number: "TB-" + strings.ToUpper(orderID[:8]), Customer: in.Customer, Lines: []OrderLine{}, Currency: "INR", Status: "placed", PaymentStatus: "demo", Demo: true, CreatedAt: now, Timeline: []TimelineEvent{{Status: "placed", At: now}}, TokenHash: Hash(token), IdempotencyKey: key, RequestHash: requestHash, GiftMessage: in.GiftMessage}
+		// Stable lock ordering prevents carts with opposite line orders from deadlocking.
+		lines := append([]CartLine(nil), in.Lines...)
+		sort.Slice(lines, func(i, j int) bool { return lines[i].ProductID < lines[j].ProductID })
+		products := map[string]Product{}
+		for _, line := range lines {
+			p, err := scanProduct(tx.QueryRow(ctx, "SELECT "+productColumns+" FROM products WHERE id=$1 FOR UPDATE", line.ProductID))
+			if errors.Is(err, pgx.ErrNoRows) {
+				return ErrStock
+			}
+			if err != nil {
+				return err
+			}
+			if p.Live == nil || p.Status == "archived" || p.Stock < line.Quantity {
+				return ErrStock
+			}
+			products[p.ID] = p
+			if _, err = tx.Exec(ctx, "UPDATE products SET stock=stock-$2, revision=revision+1 WHERE id=$1", p.ID, line.Quantity); err != nil {
+				return err
+			}
+			if err = stockMovement(ctx, tx, p.ID, orderID, -line.Quantity, "demo order"); err != nil {
+				return err
+			}
+		}
+		for _, line := range in.Lines {
+			p := products[line.ProductID]
 			price := p.Live.Price
 			out.Subtotal += price * int64(line.Quantity)
 			out.Lines = append(out.Lines, OrderLine{ProductID: p.ID, Name: p.Live.Name, SKU: p.Live.SKU, Image: p.Live.Image, Price: price, Quantity: line.Quantity})
-			res, err := s.DB.Collection("products").UpdateOne(tx, bson.M{"_id": p.ID, "stock": bson.M{"$gte": line.Quantity}}, bson.M{"$inc": bson.M{"stock": -line.Quantity, "revision": 1}})
-			if err != nil {
-				return nil, err
-			}
-			if res.ModifiedCount != 1 {
-				return nil, ErrStock
-			}
-			if _, err = s.DB.Collection("stock_movements").InsertOne(tx, bson.M{"productId": p.ID, "orderId": orderID, "delta": -line.Quantity, "reason": "demo order", "at": now}); err != nil {
-				return nil, err
-			}
 		}
 		out.Shipping = Shipping(out.Subtotal)
 		out.GiftFee = GiftFee(in.GiftWrap)
 		out.Total = out.Subtotal + out.Shipping + out.GiftFee
 		if out.Total != in.ExpectedTotal {
-			return nil, invalid("the price changed; refresh your bag and review the updated total")
+			return invalid("the price changed; refresh your bag and review the updated total")
 		}
-		_, err := s.DB.Collection("orders").InsertOne(tx, out)
-		return nil, err
+		return insertOrder(ctx, tx, out)
 	})
-	if mongo.IsDuplicateKeyError(err) {
-		if e := s.DB.Collection("orders").FindOne(ctx, bson.M{"idempotencyKey": key}).Decode(&existing); e == nil && existing.RequestHash == requestHash && existing.TokenHash == Hash(token) {
-			return existing, nil
-		}
-		return Order{}, ErrConflict
-	}
 	return out, err
 }
 func (s *Store) Orders(ctx context.Context) ([]Order, error) {
-	c, err := s.DB.Collection("orders").Find(ctx, bson.M{}, options.Find().SetSort(bson.D{{Key: "createdAt", Value: -1}}).SetLimit(200))
+	rows, err := s.DB.Query(ctx, "SELECT "+orderColumns+" FROM orders ORDER BY created_at DESC,id LIMIT 200")
 	if err != nil {
 		return nil, err
 	}
-	defer c.Close(ctx)
+	defer rows.Close()
 	out := []Order{}
-	err = c.All(ctx, &out)
-	return out, err
-}
-func (s *Store) Order(ctx context.Context, id, token string) (Order, error) {
-	var o Order
-	err := s.DB.Collection("orders").FindOne(ctx, bson.M{"_id": id, "tokenHash": Hash(token)}).Decode(&o)
-	return o, err
-}
-func (s *Store) UpdateOrder(ctx context.Context, id, status, tracking string) (Order, error) {
-	var out Order
-	session, err := s.Client.StartSession()
-	if err != nil {
-		return out, err
-	}
-	defer session.EndSession(ctx)
-	_, err = session.WithTransaction(ctx, func(tx context.Context) (any, error) {
-		if err := s.DB.Collection("orders").FindOne(tx, bson.M{"_id": id}).Decode(&out); err != nil {
-			return nil, ErrNotFound
-		}
-		if !CanTransition(out.Status, status) {
-			return nil, invalid("that order status change is not allowed")
-		}
-		if status == "shipped" && (len(tracking) < 3 || len(tracking) > 100) {
-			return nil, invalid("add a tracking reference before dispatch")
-		}
-		if status == "cancelled" {
-			for _, l := range out.Lines {
-				if _, err := s.DB.Collection("products").UpdateOne(tx, bson.M{"_id": l.ProductID}, bson.M{"$inc": bson.M{"stock": l.Quantity, "revision": 1}}); err != nil {
-					return nil, err
-				}
-				if _, err := s.DB.Collection("stock_movements").InsertOne(tx, bson.M{"productId": l.ProductID, "orderId": id, "delta": l.Quantity, "reason": "cancelled demo order", "at": time.Now().UTC()}); err != nil {
-					return nil, err
-				}
-			}
-		}
-		// Refunds do not automatically restock physical goods; inspection is a separate operation.
-		if status == "cancelled" || status == "refunded" {
-			out.PaymentStatus = "demo_reversed"
-		}
-		old := out.Status
-		out.Status = status
-		out.Tracking = tracking
-		out.Timeline = append(out.Timeline, TimelineEvent{Status: status, At: time.Now().UTC()})
-		res, err := s.DB.Collection("orders").ReplaceOne(tx, bson.M{"_id": id, "status": old}, out)
+	for rows.Next() {
+		o, err := scanOrder(rows)
 		if err != nil {
 			return nil, err
 		}
-		if res.ModifiedCount != 1 {
-			return nil, ErrConflict
+		out = append(out, o)
+	}
+	return out, rows.Err()
+}
+func (s *Store) Order(ctx context.Context, id, token string) (Order, error) {
+	return scanOrder(s.DB.QueryRow(ctx, "SELECT "+orderColumns+" FROM orders WHERE id=$1 AND token_hash=$2", id, Hash(token)))
+}
+func (s *Store) UpdateOrder(ctx context.Context, id, status, tracking string) (Order, error) {
+	var out Order
+	err := s.transaction(ctx, func(tx pgx.Tx) error {
+		var err error
+		out, err = scanOrder(tx.QueryRow(ctx, "SELECT "+orderColumns+" FROM orders WHERE id=$1 FOR UPDATE", id))
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrNotFound
 		}
-		return nil, nil
+		if err != nil {
+			return err
+		}
+		if !CanTransition(out.Status, status) {
+			return invalid("that order status change is not allowed")
+		}
+		if status == "shipped" && (len(tracking) < 3 || len(tracking) > 100) {
+			return invalid("add a tracking reference before dispatch")
+		}
+		if status == "cancelled" {
+			lines := append([]OrderLine(nil), out.Lines...)
+			sort.Slice(lines, func(i, j int) bool { return lines[i].ProductID < lines[j].ProductID })
+			for _, l := range lines {
+				if _, err = tx.Exec(ctx, "UPDATE products SET stock=stock+$2, revision=revision+1 WHERE id=$1", l.ProductID, l.Quantity); err != nil {
+					return err
+				}
+				if err = stockMovement(ctx, tx, l.ProductID, id, l.Quantity, "cancelled demo order"); err != nil {
+					return err
+				}
+			}
+		}
+		// Refunds do not restock goods until inspection.
+		if status == "cancelled" || status == "refunded" {
+			out.PaymentStatus = "demo_reversed"
+		}
+		out.Status = status
+		out.Tracking = tracking
+		out.Timeline = append(out.Timeline, TimelineEvent{Status: status, At: time.Now().UTC()})
+		_, err = tx.Exec(ctx, "UPDATE orders SET data=$2 WHERE id=$1", id, out)
+		return err
 	})
 	return out, err
 }
 func (s *Store) Audit(ctx context.Context, actor, action, id string) error {
-	_, err := s.DB.Collection("audit").InsertOne(ctx, bson.M{"actor": actor, "action": action, "entityId": id, "at": time.Now().UTC()})
+	_, err := s.DB.Exec(ctx, "INSERT INTO audit(id,actor,action,entity_id,at) VALUES($1,$2,$3,$4,$5)", ID(), actor, action, id, time.Now().UTC())
 	return err
 }
 func (s *Store) Seed(ctx context.Context, products []ProductData) error {
-	for i, p := range products {
-		live := p
-		doc := Product{ID: fmt.Sprintf("seed-%02d", i+1), ProductData: p, Stock: 24 + i*3, Status: "published", Live: &live, Revision: 1, UpdatedAt: time.Now().UTC().Add(-time.Duration(i) * time.Minute)}
-		if _, err := s.DB.Collection("products").UpdateOne(ctx, bson.M{"_id": doc.ID}, bson.M{"$setOnInsert": doc}, options.UpdateOne().SetUpsert(true)); err != nil {
-			return err
+	return s.transaction(ctx, func(tx pgx.Tx) error {
+		for i, p := range products {
+			live := p
+			doc := Product{ID: fmt.Sprintf("seed-%02d", i+1), ProductData: p, Stock: 24 + i*3, Status: "published", Live: &live, Revision: 1, UpdatedAt: time.Now().UTC().Add(-time.Duration(i) * time.Minute)}
+			if err := insertProduct(ctx, tx, doc, true); err != nil {
+				return err
+			}
 		}
-	}
-	return nil
+		return nil
+	})
 }

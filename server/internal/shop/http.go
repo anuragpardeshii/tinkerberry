@@ -22,9 +22,7 @@ import (
 	"sync"
 	"time"
 
-	"go.mongodb.org/mongo-driver/v2/bson"
-	"go.mongodb.org/mongo-driver/v2/mongo"
-	"go.mongodb.org/mongo-driver/v2/mongo/options"
+	"github.com/jackc/pgx/v5"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -40,9 +38,9 @@ type Server struct {
 	attempts map[string][]time.Time
 }
 type Session struct {
-	ID        string    `bson:"_id"`
-	Email     string    `bson:"email"`
-	ExpiresAt time.Time `bson:"expiresAt"`
+	ID        string
+	Email     string
+	ExpiresAt time.Time
 }
 
 func NewServer(store *Store, cfg Config) (*Server, error) {
@@ -196,7 +194,7 @@ func (s *Server) session(r *http.Request) (Session, bool) {
 	if err != nil {
 		return session, false
 	}
-	err = s.store.DB.Collection("sessions").FindOne(r.Context(), bson.M{"_id": Hash(cookie.Value), "expiresAt": bson.M{"$gt": time.Now()}}).Decode(&session)
+	err = s.store.DB.QueryRow(r.Context(), "SELECT id,email,expires_at FROM sessions WHERE id=$1 AND expires_at > now()", Hash(cookie.Value)).Scan(&session.ID, &session.Email, &session.ExpiresAt)
 	return session, err == nil
 }
 func (s *Server) guard(next http.HandlerFunc) http.HandlerFunc {
@@ -211,10 +209,12 @@ func (s *Server) guard(next http.HandlerFunc) http.HandlerFunc {
 func (s *Server) makeSession(w http.ResponseWriter, r *http.Request) {
 	token := ID() + ID()
 	session := Session{ID: Hash(token), Email: s.cfg.AdminEmail, ExpiresAt: time.Now().Add(8 * time.Hour)}
-	if _, err := s.store.DB.Collection("sessions").InsertOne(r.Context(), session); err != nil {
+	if _, err := s.store.DB.Exec(r.Context(), "INSERT INTO sessions(id,email,expires_at) VALUES($1,$2,$3)", session.ID, session.Email, session.ExpiresAt); err != nil {
 		Fail(w, 500, "could not start a session")
 		return
 	}
+	// Expired sessions are always rejected at lookup; prune them on successful login.
+	_, _ = s.store.DB.Exec(r.Context(), "DELETE FROM sessions WHERE expires_at <= now()")
 	http.SetCookie(w, &http.Cookie{Name: "tb_session", Value: token, Path: "/", HttpOnly: true, Secure: s.cfg.Secure, SameSite: http.SameSiteStrictMode, MaxAge: 28800})
 	JSON(w, 200, map[string]any{"email": s.cfg.AdminEmail, "role": "owner", "demo": s.cfg.Demo})
 }
@@ -257,7 +257,7 @@ func (s *Server) me(w http.ResponseWriter, r *http.Request) {
 }
 func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
 	if c, err := r.Cookie("tb_session"); err == nil {
-		_, _ = s.store.DB.Collection("sessions").DeleteOne(r.Context(), bson.M{"_id": Hash(c.Value)})
+		_, _ = s.store.DB.Exec(r.Context(), "DELETE FROM sessions WHERE id=$1", Hash(c.Value))
 	}
 	http.SetCookie(w, &http.Cookie{Name: "tb_session", Value: "", Path: "/", MaxAge: -1, HttpOnly: true, Secure: s.cfg.Secure, SameSite: http.SameSiteStrictMode})
 	JSON(w, 200, map[string]bool{"ok": true})
@@ -265,7 +265,7 @@ func (s *Server) logout(w http.ResponseWriter, r *http.Request) {
 func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
 	defer cancel()
-	if s.store.Client.Ping(ctx, nil) != nil {
+	if s.store.DB.Ping(ctx) != nil {
 		Fail(w, 503, "database unavailable")
 		return
 	}
@@ -349,9 +349,9 @@ func (s *Server) writeError(w http.ResponseWriter, err error) {
 	switch {
 	case errors.Is(err, ErrConflict), errors.Is(err, ErrStock):
 		Fail(w, 409, err.Error())
-	case errors.Is(err, ErrNotFound), errors.Is(err, mongo.ErrNoDocuments):
+	case errors.Is(err, ErrNotFound), errors.Is(err, pgx.ErrNoRows):
 		Fail(w, 404, "item not found")
-	case mongo.IsDuplicateKeyError(err):
+	case duplicateKey(err):
 		Fail(w, 409, "that SKU or product URL already exists")
 	default:
 		var validation validationError
@@ -486,8 +486,9 @@ func (s *Server) image(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if _, ok := s.session(r); !ok {
-		count, err := s.store.DB.Collection("products").CountDocuments(r.Context(), bson.M{"live.image": "/uploads/" + name, "status": bson.M{"$ne": "archived"}})
-		if err != nil || count == 0 {
+		var visible bool
+		err := s.store.DB.QueryRow(r.Context(), "SELECT EXISTS(SELECT 1 FROM products WHERE live->>'image'=$1 AND status <> 'archived')", "/uploads/"+name).Scan(&visible)
+		if err != nil || !visible {
 			http.NotFound(w, r)
 			return
 		}
@@ -525,7 +526,7 @@ func (s *Server) enquiry(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := ID()
-	_, err := s.store.DB.Collection("enquiries").InsertOne(r.Context(), bson.M{"_id": id, "name": in.Name, "email": in.Email, "kind": in.Kind, "message": in.Message, "status": "new", "createdAt": time.Now().UTC()})
+	_, err := s.store.DB.Exec(r.Context(), "INSERT INTO enquiries(id,name,email,kind,message,status,created_at) VALUES($1,$2,$3,$4,$5,'new',$6)", id, in.Name, in.Email, in.Kind, in.Message, time.Now().UTC())
 	if err != nil {
 		Fail(w, 500, "could not save your message")
 		return
@@ -533,24 +534,32 @@ func (s *Server) enquiry(w http.ResponseWriter, r *http.Request) {
 	JSON(w, 201, map[string]string{"id": id, "status": "received"})
 }
 func (s *Server) adminEnquiries(w http.ResponseWriter, r *http.Request) {
-	s.list(w, r, "enquiries", bson.D{{Key: "createdAt", Value: -1}})
+	s.list(w, r, `SELECT jsonb_build_object('_id',id,'name',name,'email',email,'kind',kind,'message',message,'status',status,'createdAt',created_at) FROM enquiries ORDER BY created_at DESC,id LIMIT 200`)
 }
 func (s *Server) audit(w http.ResponseWriter, r *http.Request) {
-	s.list(w, r, "audit", bson.D{{Key: "at", Value: -1}})
+	s.list(w, r, `SELECT jsonb_build_object('_id',id,'actor',actor,'action',action,'entityId',entity_id,'at',at) FROM audit ORDER BY at DESC,id LIMIT 200`)
 }
-func (s *Server) list(w http.ResponseWriter, r *http.Request, c string, sort bson.D) {
-	cur, err := s.store.DB.Collection(c).Find(r.Context(), bson.M{}, options.Find().SetSort(sort).SetLimit(200))
+func (s *Server) list(w http.ResponseWriter, r *http.Request, query string) {
+	rows, err := s.store.DB.Query(r.Context(), query)
 	if err != nil {
 		Fail(w, 500, "could not load records")
 		return
 	}
-	defer cur.Close(r.Context())
-	rows := []bson.M{}
-	if err = cur.All(r.Context(), &rows); err != nil {
+	defer rows.Close()
+	out := []json.RawMessage{}
+	for rows.Next() {
+		var raw json.RawMessage
+		if err = rows.Scan(&raw); err != nil {
+			Fail(w, 500, "could not load records")
+			return
+		}
+		out = append(out, raw)
+	}
+	if rows.Err() != nil {
 		Fail(w, 500, "could not load records")
 		return
 	}
-	JSON(w, 200, rows)
+	JSON(w, 200, out)
 }
 func (s *Server) updateEnquiry(w http.ResponseWriter, r *http.Request) {
 	var in struct {
@@ -563,12 +572,12 @@ func (s *Server) updateEnquiry(w http.ResponseWriter, r *http.Request) {
 		Fail(w, 422, "invalid status")
 		return
 	}
-	res, err := s.store.DB.Collection("enquiries").UpdateOne(r.Context(), bson.M{"_id": r.PathValue("id")}, bson.M{"$set": bson.M{"status": in.Status}})
+	res, err := s.store.DB.Exec(r.Context(), "UPDATE enquiries SET status=$2 WHERE id=$1", r.PathValue("id"), in.Status)
 	if err != nil {
 		Fail(w, 500, "could not update enquiry")
 		return
 	}
-	if res.MatchedCount == 0 {
+	if res.RowsAffected() == 0 {
 		Fail(w, 404, "enquiry not found")
 		return
 	}

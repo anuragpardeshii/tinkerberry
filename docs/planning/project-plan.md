@@ -1,5 +1,7 @@
 # New educational-toy brand: product and engineering plan
 
+> **Stack update:** The owner subsequently selected PostgreSQL instead of MongoDB. The implementation now uses React + Go + PostgreSQL; [implementation status](implementation-status.md) and [deployment instructions](../deployment.md) supersede this original research plan’s MongoDB-specific sections.
+
 Planning baseline: 18 December 2026. Status: proposed scope, ready for implementation planning; no application has been built or deployed in this research phase.
 
 ## 1. Product decision and assumptions

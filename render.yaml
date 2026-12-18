@@ -14,10 +14,8 @@ services:
       mountPath: /var/data
       sizeGB: 1
     envVars:
-      - key: MONGODB_URI
+      - key: DATABASE_URL
         sync: false
-      - key: MONGODB_DATABASE
-        value: tinkerberry
       - key: APP_ORIGIN
         sync: false
       - key: ADMIN_EMAIL

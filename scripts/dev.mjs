@@ -35,10 +35,10 @@ run("docker", [
   "tinkerberry",
   "up",
   "-d",
-  "mongo",
-  "mongo-init",
+  "--wait",
+  "postgres",
 ]);
-run("docker", ["compose", "-p", "tinkerberry", "wait", "mongo-init"]);
+
 mkdirSync(path.join(root, "server/bin"), { recursive: true });
 run(
   "go",
@@ -76,5 +76,5 @@ for (const p of children) {
 process.on("SIGINT", () => stop());
 process.on("SIGTERM", () => stop());
 console.log(
-  `\nTinkerberry: http://127.0.0.1:${port}\nStudio: http://127.0.0.1:${port}/admin\nCtrl+C stops the app. MongoDB data persists in the Docker volume.\n`,
+  `\nTinkerberry: http://127.0.0.1:${port}\nStudio: http://127.0.0.1:${port}/admin\nCtrl+C stops the app. PostgreSQL data persists in the Docker volume.\n`,
 );

@@ -13,41 +13,41 @@ var ErrStock = errors.New("one or more items are no longer available in that qua
 var ErrNotFound = errors.New("not found")
 
 type ProductData struct {
-	Name        string   `json:"name" bson:"name"`
-	Slug        string   `json:"slug" bson:"slug"`
-	SKU         string   `json:"sku" bson:"sku"`
-	Category    string   `json:"category" bson:"category"`
-	Tagline     string   `json:"tagline" bson:"tagline"`
-	Description string   `json:"description" bson:"description"`
-	Price       int64    `json:"price" bson:"price"`
-	MRP         int64    `json:"mrp" bson:"mrp"`
-	AgeMin      int      `json:"ageMin" bson:"ageMin"`
-	AgeMax      int      `json:"ageMax" bson:"ageMax"`
-	Minutes     int      `json:"minutes" bson:"minutes"`
-	Help        string   `json:"help" bson:"help"`
-	Image       string   `json:"image" bson:"image"`
-	Color       string   `json:"color" bson:"color"`
-	Badge       string   `json:"badge" bson:"badge"`
-	Skills      []string `json:"skills" bson:"skills"`
-	Contents    []string `json:"contents" bson:"contents"`
-	Steps       []string `json:"steps" bson:"steps"`
-	Warning     string   `json:"warning" bson:"warning"`
-	Materials   string   `json:"materials" bson:"materials"`
-	Featured    bool     `json:"featured" bson:"featured"`
+	Name        string   `json:"name"`
+	Slug        string   `json:"slug"`
+	SKU         string   `json:"sku"`
+	Category    string   `json:"category"`
+	Tagline     string   `json:"tagline"`
+	Description string   `json:"description"`
+	Price       int64    `json:"price"`
+	MRP         int64    `json:"mrp"`
+	AgeMin      int      `json:"ageMin"`
+	AgeMax      int      `json:"ageMax"`
+	Minutes     int      `json:"minutes"`
+	Help        string   `json:"help"`
+	Image       string   `json:"image"`
+	Color       string   `json:"color"`
+	Badge       string   `json:"badge"`
+	Skills      []string `json:"skills"`
+	Contents    []string `json:"contents"`
+	Steps       []string `json:"steps"`
+	Warning     string   `json:"warning"`
+	Materials   string   `json:"materials"`
+	Featured    bool     `json:"featured"`
 }
 type Product struct {
-	ID          string `json:"id" bson:"_id"`
-	ProductData `bson:",inline"`
-	Stock       int          `json:"stock" bson:"stock"`
-	Status      string       `json:"status" bson:"status"`
-	Revision    int          `json:"revision" bson:"revision"`
-	Live        *ProductData `json:"-" bson:"live,omitempty"`
-	UpdatedAt   time.Time    `json:"updatedAt" bson:"updatedAt"`
+	ID string `json:"id"`
+	ProductData
+	Stock     int          `json:"stock"`
+	Status    string       `json:"status"`
+	Revision  int          `json:"revision"`
+	Live      *ProductData `json:"-"`
+	UpdatedAt time.Time    `json:"updatedAt"`
 }
 type ProductInput struct {
-	ProductData `bson:",inline"`
-	Stock       int `json:"stock"`
-	Revision    int `json:"revision"`
+	ProductData
+	Stock    int `json:"stock"`
+	Revision int `json:"revision"`
 }
 
 type validationError string
@@ -112,12 +112,12 @@ func ValidateProduct(p ProductInput, publishing bool) error {
 }
 
 type Customer struct {
-	Name    string `json:"name" bson:"name"`
-	Email   string `json:"email" bson:"email"`
-	Phone   string `json:"phone" bson:"phone"`
-	Address string `json:"address" bson:"address"`
-	City    string `json:"city" bson:"city"`
-	Pincode string `json:"pincode" bson:"pincode"`
+	Name    string `json:"name"`
+	Email   string `json:"email"`
+	Phone   string `json:"phone"`
+	Address string `json:"address"`
+	City    string `json:"city"`
+	Pincode string `json:"pincode"`
 }
 type CartLine struct {
 	ProductID string `json:"productId"`
@@ -131,37 +131,37 @@ type CheckoutInput struct {
 	ExpectedTotal int64      `json:"expectedTotal"`
 }
 type OrderLine struct {
-	ProductID string `json:"productId" bson:"productId"`
-	Name      string `json:"name" bson:"name"`
-	SKU       string `json:"sku" bson:"sku"`
-	Image     string `json:"image" bson:"image"`
-	Price     int64  `json:"price" bson:"price"`
-	Quantity  int    `json:"quantity" bson:"quantity"`
+	ProductID string `json:"productId"`
+	Name      string `json:"name"`
+	SKU       string `json:"sku"`
+	Image     string `json:"image"`
+	Price     int64  `json:"price"`
+	Quantity  int    `json:"quantity"`
 }
 type TimelineEvent struct {
-	Status string    `json:"status" bson:"status"`
-	At     time.Time `json:"at" bson:"at"`
+	Status string    `json:"status"`
+	At     time.Time `json:"at"`
 }
 type Order struct {
-	ID             string          `json:"id" bson:"_id"`
-	Number         string          `json:"number" bson:"number"`
-	Customer       Customer        `json:"customer" bson:"customer"`
-	Lines          []OrderLine     `json:"lines" bson:"lines"`
-	Subtotal       int64           `json:"subtotal" bson:"subtotal"`
-	Shipping       int64           `json:"shipping" bson:"shipping"`
-	GiftFee        int64           `json:"giftFee" bson:"giftFee"`
-	Total          int64           `json:"total" bson:"total"`
-	Currency       string          `json:"currency" bson:"currency"`
-	GiftMessage    string          `json:"giftMessage" bson:"giftMessage"`
-	Status         string          `json:"status" bson:"status"`
-	PaymentStatus  string          `json:"paymentStatus" bson:"paymentStatus"`
-	Demo           bool            `json:"demo" bson:"demo"`
-	Tracking       string          `json:"tracking" bson:"tracking"`
-	CreatedAt      time.Time       `json:"createdAt" bson:"createdAt"`
-	Timeline       []TimelineEvent `json:"timeline" bson:"timeline"`
-	TokenHash      string          `json:"-" bson:"tokenHash"`
-	IdempotencyKey string          `json:"-" bson:"idempotencyKey"`
-	RequestHash    string          `json:"-" bson:"requestHash"`
+	ID             string          `json:"id"`
+	Number         string          `json:"number"`
+	Customer       Customer        `json:"customer"`
+	Lines          []OrderLine     `json:"lines"`
+	Subtotal       int64           `json:"subtotal"`
+	Shipping       int64           `json:"shipping"`
+	GiftFee        int64           `json:"giftFee"`
+	Total          int64           `json:"total"`
+	Currency       string          `json:"currency"`
+	GiftMessage    string          `json:"giftMessage"`
+	Status         string          `json:"status"`
+	PaymentStatus  string          `json:"paymentStatus"`
+	Demo           bool            `json:"demo"`
+	Tracking       string          `json:"tracking"`
+	CreatedAt      time.Time       `json:"createdAt"`
+	Timeline       []TimelineEvent `json:"timeline"`
+	TokenHash      string          `json:"-"`
+	IdempotencyKey string          `json:"-"`
+	RequestHash    string          `json:"-"`
 }
 
 func ValidateCheckout(c CheckoutInput) error {

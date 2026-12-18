@@ -16,3 +16,9 @@ test-results/
 .DS_Store
 
 *.tsbuildinfo
+
+# Private database backups / migration archives
+backups/
+*.dump
+*.backup
+mongo-export*.json

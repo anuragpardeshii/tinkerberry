@@ -15,11 +15,11 @@ import (
 func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
-	store, err := shop.NewStore(ctx, shop.Env("MONGODB_URI", "mongodb://127.0.0.1:27019/?replicaSet=rs0&directConnection=true"), shop.Env("MONGODB_DATABASE", "tinkerberry"))
+	store, err := shop.NewStore(ctx, shop.Env("DATABASE_URL", "postgres://tinkerberry:tinkerberry_local@127.0.0.1:5434/tinkerberry?sslmode=disable"))
 	if err != nil {
-		log.Fatal("MongoDB connection failed. Check MONGODB_URI and the replica set.")
+		log.Fatal("PostgreSQL initialization failed. Check DATABASE_URL, connectivity and schema permissions.")
 	}
-	defer store.Client.Disconnect(context.Background())
+	defer store.Close()
 	if shop.EnvBool("SEED_CATALOG") {
 		raw, err := os.ReadFile("data/catalog.json")
 		if err != nil {
