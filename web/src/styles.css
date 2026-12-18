@@ -311,9 +311,6 @@ small {
   letter-spacing: -1.7px;
   line-height: 1.05;
 }
-.logo-dot {
-  color: #d38759;
-}
 .logo small {
   display: block;
   font-family: "DM Sans", sans-serif;
@@ -322,11 +319,6 @@ small {
   line-height: 2.2;
   font-weight: 600;
   text-align: center;
-}
-.logo-flower {
-  color: #dda32d;
-  display: flex;
-  transform: rotate(-12deg);
 }
 .logo-small > span:last-child {
   font-size: 26px;
@@ -3234,9 +3226,6 @@ td > small {
   .logo > span:last-child {
     font-size: 25px;
   }
-  .logo-flower svg {
-    width: 28px;
-  }
   .hero-inner {
     min-height: 430px;
     padding: 30px 30px;
@@ -3507,9 +3496,6 @@ td > small {
   .studio-sidebar .logo-small > span:last-child {
     font-size: 21px;
   }
-  .studio-sidebar .logo-flower svg {
-    width: 22px;
-  }
   .studio-sidebar .logo small {
     font-size: 4.5px;
   }
@@ -3590,9 +3576,6 @@ td > small {
   .logo small {
     font-size: 5.5px;
     letter-spacing: 1.8px;
-  }
-  .logo-flower svg {
-    width: 29px;
   }
   .main-nav {
     display: none;
@@ -4515,9 +4498,6 @@ td > small {
   }
   .studio-sidebar .logo small {
     font-size: 5px;
-  }
-  .studio-sidebar .logo-flower svg {
-    width: 26px;
   }
   .studio-label,
   .studio-tip {

@@ -26,25 +26,18 @@ def lettering(text, font_file, size, tracking, x, baseline):
     font.close()
     return pen.getCommands(), cursor - x - tracking
 
-word, word_width = lettering('tinkerberry', 'font-9.ttf', 76, -3.2, 111, 89)
-dot, dot_width = lettering('.', 'font-9.ttf', 76, 0, 111 + word_width - 1, 89)
-lockup_width = word_width + dot_width - 1
+word, word_width = lettering('tinkerberry', 'font-9.ttf', 76, -3.2, 25, 89)
 tagline = 'A LITTLE WORLD OF WONDER'
 _, tagline_width = lettering(tagline, 'font-2.ttf', 10.2, 2.3, 0, 0)
 tag, _ = lettering(tagline, 'font-2.ttf', 10.2, 2.3,
-                    111 + (lockup_width - tagline_width) / 2, 117)
-width = round(111 + lockup_width + 25)
+                    25 + (word_width - tagline_width) / 2, 117)
+width = round(25 + word_width + 25)
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="144" viewBox="0 0 {width} 144" fill="none" role="img" aria-labelledby="logo-title logo-description">
   <title id="logo-title">Tinkerberry</title>
-  <desc id="logo-description">A green sun beside the Tinkerberry wordmark with a coral dot. A little world of wonder.</desc>
+  <desc id="logo-description">Tinkerberry wordmark with the tagline A little world of wonder.</desc>
   <!-- Transparent background. Lettering is outlined for portable rendering.
        Source typefaces: Fraunces and DM Sans, SIL Open Font License. -->
-  <g id="sun" transform="rotate(-12 57 70)" stroke="#2f7652" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="57" cy="70" r="13.5"/>
-    <path d="M57 37v7 M57 96v7 M24 70h7 M83 70h7 M33.665 46.665l4.95 4.95 M75.385 88.385l4.95 4.95 M33.665 93.335l4.95-4.95 M75.385 51.615l4.95-4.95"/>
-  </g>
   <path id="wordmark" fill="#203e31" d="{escape(word, quote=True)}"/>
-  <path id="coral-dot" fill="#b33f24" d="{escape(dot, quote=True)}"/>
   <path id="tagline" fill="#275c49" d="{escape(tag, quote=True)}"/>
 </svg>
 '''

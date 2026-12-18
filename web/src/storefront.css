@@ -29,12 +29,6 @@
   font-size: 37px;
   color: #203e31;
 }
-.header-inner .logo-flower {
-  color: #2f7652;
-}
-.header-inner .logo-dot {
-  color: #b33f24;
-}
 .header-inner .logo small {
   font-size: 7px;
   letter-spacing: 2px;
@@ -901,9 +895,6 @@
     font-size: 5.5px;
     letter-spacing: 1.6px;
   }
-  .header-inner .logo-flower svg {
-    width: 25px;
-  }
   .header-quick-search {
     width: 100%;
     padding: 4px 5px 4px 13px;
@@ -1273,9 +1264,6 @@
 @media (max-width: 350px) {
   .header-inner .logo > span:last-child {
     font-size: 23px;
-  }
-  .header-inner .logo-flower svg {
-    width: 22px;
   }
   .header-inner .logo small {
     font-size: 4.5px;

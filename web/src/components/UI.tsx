@@ -23,11 +23,8 @@ export function Logo({ small = false }: { small?: boolean }) {
       className={`logo ${small ? "logo-small" : ""}`}
       aria-label="Tinkerberry home"
     >
-      <span className="logo-flower">
-        <Sun size={small ? 25 : 33} strokeWidth={2.3} />
-      </span>
       <span>
-        tinkerberry<span className="logo-dot">.</span>
+        tinkerberry
         <small>A LITTLE WORLD OF WONDER</small>
       </span>
     </Link>
