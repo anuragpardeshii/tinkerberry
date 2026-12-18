@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Flower2,
   Globe,
@@ -9,6 +10,8 @@ import {
   Heart,
   Hand,
   Smile,
+  ArrowUpRight,
+  ArrowRight,
 } from "lucide-react";
 import { useStore } from "../store";
 import {
@@ -23,35 +26,35 @@ const collectionTiles = [
     name: "Art & craft",
     sub: "A little colour. A lot of you.",
     icon: Flower2,
-    color: "#f3d8cf",
+    color: "#ffdfca",
     art: "paint",
   },
   {
     name: "Little explorers",
     sub: "For all the “but why?”s.",
     icon: Globe,
-    color: "#dce8de",
+    color: "#c5ead3",
     art: "world",
   },
   {
     name: "Build & discover",
     sub: "Big ideas start small.",
     icon: Blocks,
-    color: "#e4ddf0",
+    color: "#d9c8fa",
     art: "rocket",
   },
   {
     name: "Early learners",
     sub: "Little steps, lovely leaps.",
     icon: Sprout,
-    color: "#f4e5bc",
+    color: "#ffe17a",
     art: "garden",
   },
   {
     name: "Gift boxes",
     sub: "Happiness, all wrapped up.",
     icon: Gift,
-    color: "#e0eaf1",
+    color: "#c4e6f6",
     art: "gift",
   },
 ];
@@ -59,115 +62,95 @@ export default function Home() {
   const { products, loading, error, refresh } = useStore();
   return (
     <>
-      <section className="hero">
+      <section className="hero wonder-hero">
         <div className="hero-inner">
+          <div className="hero-mascot">
+            <span className="mascot-note">
+              a little messy.
+              <br />
+              <em>a lot of magic.</em>
+              <span aria-hidden="true">↴</span>
+            </span>
+            <img
+              src="/art/hero.svg"
+              alt="Our friendly dinosaur making a colourful rocket and dreaming up new adventures."
+              fetchPriority="high"
+            />
+          </div>
           <div className="hero-copy">
             <span className="eyebrow hero-eyebrow">
-              <span /> FOR THE WONDER IN EVERY CHILD
+              <Sun size={16} /> SMALL HANDS. ENDLESS POSSIBILITIES.
             </span>
             <h1>
-              Small hands.
+              Let their little
               <br />
-              <span>
-                Wild <em>imaginations.</em>
-              </span>
+              ideas grow <em>BIG.</em>
             </h1>
             <p>
-              Thoughtful toys, crafty little adventures and
-              <br className="desktop-break" /> a thousand ways to say{" "}
-              <strong>“I made this!”</strong>
+              A splash of colour. A spark of curiosity.
+              <br />A whole world of <strong>“I made this!”</strong>
             </p>
             <div className="hero-buttons">
               <Link to="/shop" className="button green">
-                Explore the toy box <ShoppingFlower />
+                Open the toy box <ArrowUpRight size={20} />
               </Link>
               <Link to="/gift-finder" className="hero-secondary">
-                <Gift size={19} /> Find their happy little gift
+                Not sure where to start? Take the gift quiz{" "}
+                <ArrowRight size={16} />
               </Link>
             </div>
-            <div className="hero-note">
-              <span className="note-stroke" aria-hidden="true">
-                ⌁
-              </span>
-              Less scrolling. More making.
-              <span className="little-heart">♡</span>
-            </div>
+            <span className="hero-tiny-note">
+              Made for curious kids & their favourite grown-ups.
+            </span>
           </div>
-          <div className="hero-picture">
-            <img
-              src="/art/hero.svg"
-              alt="A friendly green dinosaur paints beside a handmade rocket, a stack of books and a little planet."
-              fetchPriority="high"
-            />
-            <div className="hero-sticker">
-              <Sun size={23} />
-              <span>
-                100%
-                <br />
-                <b>
-                  powered
-                  <br />
-                  by curiosity
-                </b>
-              </span>
-            </div>
-            <div className="hero-label">
-              <span>
-                hello, little
-                <br />
-                possibilities!
-              </span>
-              <i>✧</i>
-            </div>
+          <div className="hero-discovery">
+            <span className="discovery-star" aria-hidden="true">
+              ✷
+            </span>
+            <Link
+              to="/shop?category=Build%20%26%20discover"
+              className="floating-kit kit-rocket"
+            >
+              <img
+                src="/art/rocket.svg"
+                alt="Explore build and discover kits"
+              />
+              <span>3, 2, 1… imagination!</span>
+            </Link>
+            <Link
+              to="/shop?category=Art%20%26%20craft"
+              className="floating-kit kit-paint"
+            >
+              <img
+                src="/art/paint.svg"
+                alt="Explore colourful art and craft kits"
+              />
+            </Link>
+            <span className="discovery-sticker">
+              <Sun size={22} /> MORE PLAY.
+              <br />
+              MORE HURRAY!
+            </span>
           </div>
         </div>
         <div className="hero-scallop" />
       </section>
+      <PlayFinder />
       <TrustStrip />
-      <section className="section collections-section">
+      <section className="section favourites-section reference-shelf">
         <div className="section-heading">
           <div>
-            <span className="eyebrow">FOLLOW THEIR LITTLE SPARK</span>
+            <span className="eyebrow">THE GOOD STUFF</span>
             <h2>
-              What shall we <em>discover today?</em>
-            </h2>
-          </div>
-          <p>
-            There’s a whole world
-            <br />
-            waiting in the toy box.
-          </p>
-        </div>
-        <div className="collection-grid">
-          {collectionTiles.map(({ name, sub, icon: Icon, color, art }) => (
-            <Link
-              to={`/shop?category=${encodeURIComponent(name)}`}
-              className="collection-tile"
-              key={name}
-            >
-              <div className="collection-arch" style={{ background: color }}>
-                <img src={`/art/${art}.svg`} alt="" loading="lazy" />
-                <span className="collection-icon">
-                  <Icon size={22} />
-                </span>
-              </div>
-              <h3>{name}</h3>
-              <p>{sub}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
-      <section className="section favourites-section">
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow">BIG JOY IN LITTLE BOXES</span>
-            <h2>
-              A few of our <em>favourite things.</em>
+              Little boxes.
+              <br />
+              <em>Big favourites.</em>
               <Spark />
             </h2>
           </div>
-          <Link to="/shop" className="button outline">
-            Meet the whole toy box
+          <p>Meet the make-it, build-it, can’t-put-it-down kind of play.</p>
+          <Link to="/shop" className="button coral">
+            Shop all wonders <ArrowRight size={16} />
           </Link>
         </div>
         {loading ? (
@@ -193,6 +176,42 @@ export default function Home() {
           </div>
         )}
       </section>
+      <section className="section collections-section">
+        <div className="section-heading">
+          <div>
+            <span className="eyebrow">FOLLOW THEIR LITTLE SPARK</span>
+            <h2>
+              Pick a world. <em>Jump right in.</em>
+            </h2>
+          </div>
+          <p>
+            There’s a whole world
+            <br />
+            waiting in the toy box.
+          </p>
+        </div>
+        <div className="collection-grid">
+          {collectionTiles.map(({ name, sub, icon: Icon, color, art }) => (
+            <Link
+              to={`/shop?category=${encodeURIComponent(name)}`}
+              className="collection-tile"
+              key={name}
+            >
+              <div className="collection-arch" style={{ background: color }}>
+                <img src={`/art/${art}.svg`} alt="" loading="lazy" />
+                <span className="collection-icon">
+                  <Icon size={22} />
+                </span>
+              </div>
+              <div className="collection-caption">
+                <h3>{name}</h3>
+                <p>{sub}</p>
+                <ArrowUpRight size={18} />
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
       <section className="gift-banner section">
         <div className="gift-drawing">
           <img
@@ -207,9 +226,9 @@ export default function Home() {
         <div className="gift-copy">
           <span className="eyebrow">A LITTLE HELP FINDING THE PERFECT ONE</span>
           <h2>
-            A gift as wonderfully
+            Little person.
             <br />
-            <em>unique as they are.</em>
+            <em>Very big personality.</em>
           </h2>
           <p>
             A few little questions. A whole lot of thoughtful ideas.
@@ -332,10 +351,55 @@ export default function Home() {
     </>
   );
 }
-function ShoppingFlower() {
+function PlayFinder() {
+  const navigate = useNavigate();
+  const [age, setAge] = useState("");
+  const [interest, setInterest] = useState("");
+  function discover(event: FormEvent) {
+    event.preventDefault();
+    const query = new URLSearchParams();
+    if (age) query.set("age", age);
+    if (interest) query.set("category", interest);
+    navigate(`/shop?${query.toString()}`);
+  }
   return (
-    <span className="button-flower" aria-hidden="true">
-      <Flower2 size={19} />
-    </span>
+    <section className="play-finder" aria-label="Find toys for your child">
+      <div className="finder-intro">
+        <span aria-hidden="true">✳</span>
+        <div>
+          <span className="eyebrow">A LITTLE SOMETHING JUST FOR THEM</span>
+          <h2>
+            Meet their next <em>happy thing.</em>
+          </h2>
+        </div>
+      </div>
+      <form onSubmit={discover}>
+        <label>
+          How old is your little explorer?
+          <select value={age} onChange={(e) => setAge(e.target.value)}>
+            <option value="">All ages</option>
+            <option value="3">3–4 years</option>
+            <option value="5">5–6 years</option>
+            <option value="7">7–8 years</option>
+            <option value="9">9+ years</option>
+          </select>
+        </label>
+        <label>
+          What lights them up?
+          <select
+            value={interest}
+            onChange={(e) => setInterest(e.target.value)}
+          >
+            <option value="">A bit of everything</option>
+            {collectionTiles.map((c) => (
+              <option key={c.name}>{c.name}</option>
+            ))}
+          </select>
+        </label>
+        <button className="button green" type="submit">
+          Let’s find out <ArrowRight size={18} />
+        </button>
+      </form>
+    </section>
   );
 }

@@ -15,6 +15,7 @@ import { Shop, ProductPage, Compare, GiftFinder } from "./pages/Shop";
 import { Checkout, Orders } from "./pages/Checkout";
 import { Story, Contact, Journal, Information } from "./pages/Content";
 import "./styles.css";
+import "./storefront.css";
 const Admin = lazy(() => import("./pages/Admin"));
 const Dashboard = lazy(() =>
   import("./pages/Admin").then((m) => ({ default: m.Dashboard })),

@@ -20,12 +20,10 @@ export function Layout() {
   const { bag, setBagOpen, wishlist, compare } = useStore();
   const [menu, setMenu] = useState(false),
     [ageOpen, setAgeOpen] = useState(false),
-    [searchOpen, setSearchOpen] = useState(false),
     [query, setQuery] = useState("");
   const navigate = useNavigate();
   function search(e: FormEvent) {
     e.preventDefault();
-    setSearchOpen(false);
     navigate(`/shop?q=${encodeURIComponent(query)}`);
   }
   return (
@@ -41,6 +39,18 @@ export function Layout() {
       <header className="site-header">
         <div className="header-inner">
           <Logo />
+          <form onSubmit={search} className="header-quick-search" role="search">
+            <Search size={18} />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Find their next big adventure…"
+              aria-label="Search products"
+            />
+            <button type="submit" aria-label="Search the toy box">
+              Go <span aria-hidden="true">↗</span>
+            </button>
+          </form>
           <nav
             className={menu ? "main-nav open" : "main-nav"}
             aria-label="Main navigation"
@@ -84,15 +94,18 @@ export function Layout() {
             <NavLink to="/our-story" onClick={() => setMenu(false)}>
               Our little story
             </NavLink>
+            <NavLink to="/play-journal" onClick={() => setMenu(false)}>
+              The play journal
+            </NavLink>
+            <NavLink
+              to="/wishlist"
+              className="mobile-saved-link"
+              onClick={() => setMenu(false)}
+            >
+              Saved wonders ({wishlist.length})
+            </NavLink>
           </nav>
           <div className="header-actions">
-            <button
-              className="icon-button"
-              aria-label="Search the toy box"
-              onClick={() => setSearchOpen(!searchOpen)}
-            >
-              <Search size={21} />
-            </button>
             <Link
               to="/wishlist"
               className="icon-button heart-nav"
@@ -120,27 +133,6 @@ export function Layout() {
             </button>
           </div>
         </div>
-        {searchOpen && (
-          <form onSubmit={search} className="header-search">
-            <Search size={21} />
-            <input
-              autoFocus
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="What are they curious about?"
-              aria-label="Search products"
-            />
-            <button className="button green small">Explore</button>
-            <button
-              className="icon-button"
-              type="button"
-              onClick={() => setSearchOpen(false)}
-              aria-label="Close search"
-            >
-              <X />
-            </button>
-          </form>
-        )}
       </header>
       <main id="main-content">
         <Outlet />

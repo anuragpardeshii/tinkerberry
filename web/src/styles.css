@@ -7,7 +7,8 @@
   font-weight: 400;
   --green: #275c49;
   --ink: #253e33;
-  --yellow: #ffcf48;
+  --yellow: #ffd338;
+  --page-gutter: clamp(24px, 3.4vw, 72px);
   --cream: #fffdf8;
   --muted: #60645b;
   --line: #e6e7dd;
@@ -218,9 +219,9 @@ small {
   line-height: 1.6;
 }
 .section {
-  max-width: 1240px;
+  max-width: none;
   margin: 0 auto;
-  padding: 64px 40px;
+  padding: 64px var(--page-gutter);
 }
 .section-heading {
   display: flex;
@@ -277,7 +278,7 @@ small {
 }
 .announcement-right {
   position: absolute;
-  right: max(calc((100vw - 1160px) / 2), 40px);
+  right: var(--page-gutter);
   font-size: 9px;
 }
 .site-header {
@@ -287,7 +288,7 @@ small {
   border-bottom: 1px solid #ebe9df;
 }
 .header-inner {
-  max-width: 1320px;
+  max-width: none;
   margin: auto;
   height: 91px;
   padding: 0 40px;
@@ -444,7 +445,7 @@ small {
   overflow: hidden;
 }
 .hero-inner {
-  max-width: 1320px;
+  max-width: none;
   margin: auto;
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -632,7 +633,7 @@ small {
     0 0/20px 12px;
 }
 .trust-strip {
-  max-width: 1160px;
+  max-width: none;
   margin: auto;
   display: flex;
   justify-content: space-between;
@@ -837,7 +838,7 @@ small {
 .gift-banner {
   background: #f5dfd4;
   border-radius: 15px;
-  max-width: 1160px;
+  max-width: none;
   padding: 25px 40px;
   display: grid;
   grid-template-columns: 29% 1fr 18%;
@@ -1105,7 +1106,7 @@ small {
   background: #e9ede1;
 }
 .newsletter {
-  max-width: 1160px;
+  max-width: none;
   padding: 42px 0;
   margin: auto;
   display: grid;
@@ -1174,7 +1175,7 @@ small {
   transform: rotate(17deg);
 }
 .footer-main {
-  max-width: 1160px;
+  max-width: none;
   margin: auto;
   display: grid;
   grid-template-columns: 2fr 1fr 1.3fr 1fr;
@@ -1213,7 +1214,7 @@ small {
   color: var(--green);
 }
 .footer-bottom {
-  max-width: 1160px;
+  max-width: none;
   margin: auto;
   border-top: 1px solid #d3dccb;
   padding: 21px 0;
@@ -1439,7 +1440,7 @@ small {
 .page-banner {
   background: #f4eacb;
   position: relative;
-  padding: 45px max(calc((100vw - 1160px) / 2), 40px);
+  padding: 45px var(--page-gutter);
   overflow: hidden;
 }
 .page-banner h1 {
@@ -2510,7 +2511,7 @@ small {
   color: var(--green);
 }
 .studio-content {
-  max-width: 1550px;
+  max-width: none;
   padding: 35px 40px 60px;
   margin: auto;
 }
@@ -4755,7 +4756,7 @@ td > small {
 
 .page-banner > .section {
   padding: 0;
-  max-width: 1160px;
+  max-width: none;
 }
 .banner-flower {
   font-size: 100px;

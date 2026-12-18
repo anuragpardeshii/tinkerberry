@@ -173,7 +173,8 @@ export function ProductCard({ product: p }: { product: Product }) {
           disabled={!p.stock}
           aria-label={`Add ${p.name} to bag`}
         >
-          <Plus size={20} />
+          <Plus size={16} />
+          <span>{p.stock ? "Add to bag" : "Sold out"}</span>
         </button>
       </div>
     </article>
