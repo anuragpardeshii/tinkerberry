@@ -1,0 +1,287 @@
+[
+  {
+    "name": "Little World Explorers",
+    "slug": "world",
+    "sku": "TB-100",
+    "category": "Little explorers",
+    "tagline": "A whole world of where, why & wow.",
+    "description": "A whole world of where, why & wow. Little World Explorers is a hands-on invitation to slow down, follow a little curiosity and make something together. With easy starting points and room for their own ideas, this activity turns ordinary afternoons into small adventures.",
+    "price": 89900,
+    "mrp": 109900,
+    "ageMin": 60,
+    "ageMax": 120,
+    "minutes": 40,
+    "help": "A little grown-up help",
+    "image": "/art/world.svg",
+    "color": "#e6eee5",
+    "badge": "A world of firsts",
+    "skills": [
+      "Geography",
+      "Problem solving",
+      "Memory"
+    ],
+    "contents": [
+      "1 illustrated world puzzle",
+      "36 discovery cards",
+      "1 explorer journal",
+      "1 reusable storage pouch"
+    ],
+    "steps": [
+      "Build your big, beautiful world.",
+      "Pick a discovery card and find its home.",
+      "Make up a journey of your own."
+    ],
+    "warning": "Concept product for this demo catalogue. Final age suitability, materials and safety certification must be verified before sale. Small parts: keep away from children under 3.",
+    "materials": "Printed board and paper",
+    "featured": true
+  },
+  {
+    "name": "Wild & Wonderful",
+    "slug": "wild-and-wonderful",
+    "sku": "TB-101",
+    "category": "Art & craft",
+    "tagline": "Peel. Stick. Make something wildly you.",
+    "description": "Peel. Stick. Make something wildly you. Wild & Wonderful is a hands-on invitation to slow down, follow a little curiosity and make something together. With easy starting points and room for their own ideas, this activity turns ordinary afternoons into small adventures.",
+    "price": 49900,
+    "mrp": 64900,
+    "ageMin": 36,
+    "ageMax": 96,
+    "minutes": 30,
+    "help": "Happy playing solo",
+    "image": "/art/wild.svg",
+    "color": "#f8e6ce",
+    "badge": "Little favourite",
+    "skills": [
+      "Creativity",
+      "Fine motor skills",
+      "Pattern recognition"
+    ],
+    "contents": [
+      "6 animal art boards",
+      "8 sheets of colourful stickers",
+      "1 little inspiration guide"
+    ],
+    "steps": [
+      "Choose your favourite animal.",
+      "Match, mix and stick colourful shapes.",
+      "Put your masterpiece on show."
+    ],
+    "warning": "Concept product for this demo catalogue. Final age suitability, materials and safety certification must be verified before sale. Small parts: keep away from children under 3.",
+    "materials": "Printed card and adhesive paper",
+    "featured": true
+  },
+  {
+    "name": "Ready, Set, Rocket!",
+    "slug": "rocket",
+    "sku": "TB-102",
+    "category": "Build & discover",
+    "tagline": "Big dreams. One little rocket.",
+    "description": "Big dreams. One little rocket. Ready, Set, Rocket! is a hands-on invitation to slow down, follow a little curiosity and make something together. With easy starting points and room for their own ideas, this activity turns ordinary afternoons into small adventures.",
+    "price": 79900,
+    "mrp": 99900,
+    "ageMin": 72,
+    "ageMax": 144,
+    "minutes": 50,
+    "help": "A little grown-up help",
+    "image": "/art/rocket.svg",
+    "color": "#e9e4f2",
+    "badge": "Made for curious minds",
+    "skills": [
+      "Construction",
+      "Spatial thinking",
+      "Following steps"
+    ],
+    "contents": [
+      "24 model pieces",
+      "1 launchpad play mat",
+      "12 space discovery cards",
+      "1 build guide"
+    ],
+    "steps": [
+      "Lay out your rocket pieces.",
+      "Connect them with a little patience.",
+      "Invent your very own space mission."
+    ],
+    "warning": "Concept product for this demo catalogue. Final age suitability, materials and safety certification must be verified before sale. Small parts: keep away from children under 3.",
+    "materials": "Printed board and reusable connectors",
+    "featured": true
+  },
+  {
+    "name": "My First Garden",
+    "slug": "garden",
+    "sku": "TB-103",
+    "category": "Early learners",
+    "tagline": "A pocket-sized place to grow ideas.",
+    "description": "A pocket-sized place to grow ideas. My First Garden is a hands-on invitation to slow down, follow a little curiosity and make something together. With easy starting points and room for their own ideas, this activity turns ordinary afternoons into small adventures.",
+    "price": 59900,
+    "mrp": 74900,
+    "ageMin": 36,
+    "ageMax": 72,
+    "minutes": 25,
+    "help": "Play together",
+    "image": "/art/garden.svg",
+    "color": "#f3e5ec",
+    "badge": "Grow through play",
+    "skills": [
+      "Sorting",
+      "Imagination",
+      "Colour matching"
+    ],
+    "contents": [
+      "12 pretend garden pieces",
+      "3 plant pots",
+      "6 matching cards",
+      "1 play guide"
+    ],
+    "steps": [
+      "Sort your colourful garden pieces.",
+      "Plant a pretend flower in each pot.",
+      "Tell a little story about your garden."
+    ],
+    "warning": "Concept product for this demo catalogue. Final age suitability, materials and safety certification must be verified before sale. Small parts: keep away from children under 3.",
+    "materials": "Painted wooden concept pieces",
+    "featured": true
+  },
+  {
+    "name": "Colour Outside the Lines",
+    "slug": "paint",
+    "sku": "TB-104",
+    "category": "Art & craft",
+    "tagline": "A little mess. A lot of magic.",
+    "description": "A little mess. A lot of magic. Colour Outside the Lines is a hands-on invitation to slow down, follow a little curiosity and make something together. With easy starting points and room for their own ideas, this activity turns ordinary afternoons into small adventures.",
+    "price": 44900,
+    "mrp": 59900,
+    "ageMin": 48,
+    "ageMax": 120,
+    "minutes": 35,
+    "help": "A little grown-up help",
+    "image": "/art/paint.svg",
+    "color": "#f8e7d8",
+    "badge": "Everyday creativity",
+    "skills": [
+      "Colour mixing",
+      "Creativity",
+      "Fine motor skills"
+    ],
+    "contents": [
+      "8 washable colour pens",
+      "12 activity sheets",
+      "1 mixing palette",
+      "1 inspiration booklet"
+    ],
+    "steps": [
+      "Pick a page that sparks a little joy.",
+      "Mix colours and try a new pattern.",
+      "Make it your own. There is no wrong way."
+    ],
+    "warning": "Concept product for this demo catalogue. Final age suitability, materials and safety certification must be verified before sale. Small parts: keep away from children under 3.",
+    "materials": "Paper and water-based art materials",
+    "featured": false
+  },
+  {
+    "name": "Build a Happy Town",
+    "slug": "town",
+    "sku": "TB-105",
+    "category": "Build & discover",
+    "tagline": "New neighbourhoods, every single day.",
+    "description": "New neighbourhoods, every single day. Build a Happy Town is a hands-on invitation to slow down, follow a little curiosity and make something together. With easy starting points and room for their own ideas, this activity turns ordinary afternoons into small adventures.",
+    "price": 99900,
+    "mrp": 129900,
+    "ageMin": 48,
+    "ageMax": 120,
+    "minutes": 45,
+    "help": "Happy playing solo",
+    "image": "/art/town.svg",
+    "color": "#e4ecec",
+    "badge": "Endless possibilities",
+    "skills": [
+      "Spatial thinking",
+      "Balance",
+      "Storytelling"
+    ],
+    "contents": [
+      "28 building blocks",
+      "8 town story cards",
+      "1 cotton storage bag"
+    ],
+    "steps": [
+      "Choose the blocks for your first house.",
+      "Build a town, a tower or something new.",
+      "Invite your toys to move in."
+    ],
+    "warning": "Concept product for this demo catalogue. Final age suitability, materials and safety certification must be verified before sale. Small parts: keep away from children under 3.",
+    "materials": "Painted wooden concept blocks",
+    "featured": false
+  },
+  {
+    "name": "Ocean of Wonders",
+    "slug": "ocean",
+    "sku": "TB-106",
+    "category": "Little explorers",
+    "tagline": "Dive into a sea of little discoveries.",
+    "description": "Dive into a sea of little discoveries. Ocean of Wonders is a hands-on invitation to slow down, follow a little curiosity and make something together. With easy starting points and room for their own ideas, this activity turns ordinary afternoons into small adventures.",
+    "price": 69900,
+    "mrp": 89900,
+    "ageMin": 60,
+    "ageMax": 120,
+    "minutes": 35,
+    "help": "A little grown-up help",
+    "image": "/art/ocean.svg",
+    "color": "#e2edf5",
+    "badge": "Explore a little deeper",
+    "skills": [
+      "Discovery",
+      "Memory",
+      "Problem solving"
+    ],
+    "contents": [
+      "1 ocean puzzle",
+      "24 sea-life cards",
+      "1 discovery guide"
+    ],
+    "steps": [
+      "Put your ocean scene together.",
+      "Meet the creatures on your cards.",
+      "Play a game of who lives where."
+    ],
+    "warning": "Concept product for this demo catalogue. Final age suitability, materials and safety certification must be verified before sale. Small parts: keep away from children under 3.",
+    "materials": "Printed board and paper",
+    "featured": false
+  },
+  {
+    "name": "The Big Little Gift Box",
+    "slug": "gift",
+    "sku": "TB-107",
+    "category": "Gift boxes",
+    "tagline": "A box full of \u201ccan we do that again?\u201d",
+    "description": "A box full of \u201ccan we do that again?\u201d The Big Little Gift Box is a hands-on invitation to slow down, follow a little curiosity and make something together. With easy starting points and room for their own ideas, this activity turns ordinary afternoons into small adventures.",
+    "price": 149900,
+    "mrp": 179900,
+    "ageMin": 60,
+    "ageMax": 120,
+    "minutes": 90,
+    "help": "Play together",
+    "image": "/art/gift.svg",
+    "color": "#f1e4da",
+    "badge": "Joy, all wrapped up",
+    "skills": [
+      "Creativity",
+      "Discovery",
+      "Storytelling"
+    ],
+    "contents": [
+      "1 mini discovery puzzle",
+      "1 animal craft kit",
+      "1 creative journal",
+      "1 gift note"
+    ],
+    "steps": [
+      "Unwrap a little surprise.",
+      "Choose an activity to try together.",
+      "Save another adventure for tomorrow."
+    ],
+    "warning": "Concept product for this demo catalogue. Final age suitability, materials and safety certification must be verified before sale. Small parts: keep away from children under 3.",
+    "materials": "Paper, board and art materials",
+    "featured": false
+  }
+]

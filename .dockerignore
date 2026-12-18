@@ -1,0 +1,10 @@
+.git
+.env
+.env.*
+node_modules
+web/node_modules
+web/dist
+server/bin
+server/uploads
+test-results
+docs

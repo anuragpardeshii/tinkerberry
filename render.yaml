@@ -1,0 +1,36 @@
+# Optional Render Blueprint. Creates a PAID service and persistent disk if applied.
+# Alternatively use the manual settings in docs/deployment.md.
+services:
+  - type: web
+    name: tinkerberry-api
+    runtime: go
+    plan: starter
+    rootDir: server
+    buildCommand: go build -tags netgo -ldflags "-s -w" -o bin/tinkerberry ./cmd/api
+    startCommand: ./bin/tinkerberry
+    healthCheckPath: /api/v1/health
+    disk:
+      name: tinkerberry-uploads
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DATABASE
+        value: tinkerberry
+      - key: APP_ORIGIN
+        sync: false
+      - key: ADMIN_EMAIL
+        value: pardeshianurag22@gmail.com
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: DEMO_MODE
+        value: "false"
+      - key: SEED_CATALOG
+        value: "true"
+      - key: API_ONLY
+        value: "true"
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
