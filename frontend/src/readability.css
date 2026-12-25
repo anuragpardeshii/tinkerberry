@@ -1,0 +1,767 @@
+/* A comfortable type scale, with enough space for the words on the toy shelf. */
+:root {
+  --body-copy: #394b3e;
+}
+
+body {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.eyebrow,
+.section-heading .eyebrow,
+.journal-card .eyebrow,
+.newsletter .eyebrow {
+  font-size: 12px;
+  line-height: 1.35;
+  letter-spacing: 0.12em;
+}
+
+.button,
+.button.coral,
+.text-button,
+.underlined-link {
+  font-size: 15px;
+}
+
+.button,
+.button.coral {
+  min-height: 46px;
+  padding: 12px 20px;
+  font-weight: 700;
+}
+
+input,
+select,
+textarea,
+label,
+.page-banner p,
+.page-heading p,
+.section-heading > p {
+  font-size: 15px;
+}
+
+small,
+label small {
+  font-size: 12px;
+}
+
+/* The yellow welcome should be legible from the first glance. */
+.announcement {
+  height: 38px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.announcement-right {
+  font-size: 12px;
+}
+
+.header-inner .main-nav,
+.age-menu > button {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.header-inner .main-nav {
+  gap: clamp(16px, 2.8vw, 52px);
+}
+
+.header-inner .logo small {
+  font-size: 9px;
+  letter-spacing: 0.16em;
+}
+
+.site-footer .logo small {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+
+.header-quick-search {
+  width: min(100%, 420px);
+  border-color: #25463336;
+  box-shadow: 0 3px 0 #6e662026;
+}
+
+.header-quick-search input,
+.header-quick-search button {
+  font-size: 14px;
+}
+
+.header-quick-search button {
+  padding-inline: 15px;
+}
+
+.bag-button {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.wonder-hero .hero-inner {
+  min-height: 560px;
+}
+
+.wonder-hero .hero-eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+}
+
+.wonder-hero h1 {
+  font-size: clamp(56px, 4.7vw, 90px);
+}
+
+.wonder-hero .hero-copy > p {
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--body-copy);
+}
+
+.wonder-hero .hero-buttons .button {
+  font-size: 16px;
+  min-height: 54px;
+}
+
+.wonder-hero .hero-secondary,
+.hero-tiny-note,
+.kit-rocket > span {
+  font-size: 14px;
+}
+
+.wonder-hero .hero-secondary {
+  font-weight: 700;
+}
+
+.discovery-sticker {
+  font-size: 12px;
+  width: 110px;
+  height: 110px;
+}
+
+.play-finder {
+  padding-block: 34px;
+}
+
+.finder-intro .eyebrow {
+  font-size: 11px;
+}
+
+.play-finder label {
+  font-size: 13px;
+  width: clamp(190px, 16vw, 300px);
+}
+
+.play-finder select,
+.play-finder .button {
+  font-size: 15px;
+  height: 49px;
+}
+
+.trust-strip {
+  font-size: 13px;
+  padding-block: 25px;
+}
+
+/* Bigger illustrations and clearer product information make the cards feel like a toy shelf. */
+.reference-shelf {
+  grid-template-columns: minmax(210px, 0.85fr) minmax(0, 4fr);
+  gap: 30px;
+  background-color: #fffdf8;
+  background-image: radial-gradient(#e9e2cd 0.75px, transparent 0.75px);
+  background-size: 22px 22px;
+}
+
+.reference-shelf .section-heading > p {
+  font-size: 16px;
+  max-width: 280px;
+  color: var(--body-copy);
+}
+
+.reference-shelf .product-grid {
+  gap: 18px;
+}
+
+.product-card {
+  padding: 10px 10px 16px;
+  border-color: #dbdfd2;
+  border-radius: 20px;
+  box-shadow: 0 5px 0 #dce8d3;
+}
+
+.product-card:nth-child(2n) {
+  box-shadow: 0 5px 0 #f5dfd0;
+}
+
+.product-card:hover {
+  box-shadow: 0 9px 24px #253e3322;
+  transform: translateY(-5px) rotate(-0.4deg);
+}
+
+.product-art {
+  border-radius: 14px;
+}
+
+.product-age {
+  font-size: 12px;
+  padding: 6px 9px;
+  color: #244b36;
+}
+
+.product-meta {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  gap: 5px;
+}
+
+.compare-button span {
+  font-size: 12px;
+}
+
+.product-card h3 {
+  font-size: clamp(19px, 1.35vw, 24px);
+  line-height: 1.18;
+}
+
+.product-tagline {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #536152;
+  margin-block: 7px 16px;
+}
+
+.product-bottom .prices {
+  font-size: 20px;
+  gap: 8px;
+}
+
+.product-bottom .prices del {
+  font-size: 13px;
+}
+
+.product-bottom .add-button {
+  min-height: 42px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+.collections-section {
+  background: #eaf1e7;
+  padding-block: 64px;
+}
+
+.collections-section .section-heading > p {
+  color: var(--body-copy);
+}
+
+.collection-tile {
+  border: 2px solid #fff;
+  box-shadow: 0 5px 0 #d6e2d4;
+}
+
+.collection-tile:hover {
+  transform: translateY(-5px) rotate(-0.5deg);
+}
+
+.collection-arch {
+  min-height: 165px;
+}
+
+.collection-icon {
+  width: 32px;
+  height: 32px;
+}
+
+.collection-icon svg {
+  width: 18px;
+}
+
+.collection-caption {
+  padding: 17px 14px;
+}
+
+.collection-tile h3 {
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+.collection-tile p {
+  font-size: 13px;
+  line-height: 1.4;
+  color: #4e5b51;
+}
+
+.gift-copy p,
+.values-title > p,
+.value-note p,
+.journal-card p {
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.gift-copy .eyebrow {
+  font-size: 12px;
+}
+
+.gift-copy .button {
+  font-size: 15px;
+  background: #ffda49;
+}
+
+.value-note {
+  min-height: 265px;
+}
+
+.value-note h3 {
+  font-size: 23px;
+}
+
+.journal-card h3 {
+  font-size: 26px;
+}
+
+.journal-label {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.values-title .eyebrow,
+.page-banner .eyebrow {
+  font-size: 12px;
+}
+
+.values-title .underlined-link,
+.journal-section .section-heading .underlined-link {
+  font-size: 15px;
+}
+
+.closing-note > span {
+  font-size: 13px;
+}
+
+/* Editorial and shopping pages share the same readable baseline. */
+.breadcrumbs,
+.results-caption,
+.concept-note,
+.stock-note,
+.pincode-form p,
+.shipping-progress p,
+.cart-summary > p {
+  font-size: 13px;
+}
+
+.filters-heading h2,
+.shop-filters legend,
+.shop-filters fieldset > small,
+.age-chips > button,
+.radio-label,
+.filter-help h3,
+.filter-help p,
+.filter-help a,
+.search-box input,
+.shop-toolbar > select,
+.filter-chip,
+.detail-facts > div,
+.detail-facts small,
+.pincode-form label,
+.pincode-form input,
+.pincode-form button,
+.compare-detail,
+.product-accordions details,
+.product-accordions p,
+.product-accordions ul,
+.play-steps > div,
+.skill-pills > span,
+.quiz-progress > span,
+.finder-top p,
+.detail-copy > p:not(.detail-tagline) {
+  font-size: 14px;
+}
+
+.detail-tagline {
+  font-size: 18px;
+}
+
+.quiz-card > p,
+.quiz-options button,
+.quiz-actions .button,
+.quiz-actions .text-button,
+.checkout-form input,
+.demo-callout,
+.gift-check,
+.consent-label,
+.order-card-header p,
+.order-timeline > div,
+.story-hero p {
+  font-size: 15px;
+}
+
+.quiz-options.ages span,
+.contact-form > small {
+  font-size: 13px;
+}
+
+.quiz-card {
+  box-shadow: 0 7px 0 #e9dbaa, 0 14px 26px #735c2230;
+}
+
+.quiz-options button {
+  min-height: 58px;
+  border-radius: 12px;
+}
+
+.match-label {
+  font-size: 12px;
+}
+
+.page-banner h1,
+.page-heading h1 {
+  font-size: clamp(42px, 4vw, 64px);
+}
+
+/* The newsletter and studio should feel as considered as the storefront. */
+.newsletter p,
+.newsletter-input input,
+.newsletter-input button,
+.newsletter form > small,
+.footer-brand p,
+.footer-social > span,
+.footer-main h3,
+.footer-main > div:not(:first-child) > a,
+.footer-bottom {
+  font-size: 13px;
+}
+
+.newsletter h2 {
+  font-size: 34px;
+}
+
+.newsletter-input button {
+  min-height: 42px;
+  font-weight: 700;
+}
+
+.footer-main h3 {
+  font-weight: 700;
+}
+
+.studio-sidebar nav a,
+.studio-heading p,
+.studio-welcome p,
+.studio-welcome a,
+.stat-card > span,
+.stat-card > small,
+.panel-heading a,
+.table-product strong,
+.table-product small,
+td > small,
+.studio-heading .button {
+  font-size: 14px;
+}
+
+.studio-heading .eyebrow,
+.studio-welcome .eyebrow {
+  font-size: 12px;
+}
+
+table {
+  font-size: 14px;
+}
+
+th {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 1150px) {
+  .reference-shelf {
+    display: block;
+  }
+
+  .collection-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .collection-tile {
+    display: grid;
+    grid-template-columns: 42% 1fr;
+  }
+
+  .collection-arch {
+    height: 160px;
+  }
+}
+
+@media (max-width: 900px) {
+  .header-inner .main-nav,
+  .age-menu > button {
+    font-size: 13px;
+  }
+
+  .wonder-hero .hero-inner {
+    min-height: 500px;
+  }
+
+  .wonder-hero .hero-copy > p {
+    font-size: 16px;
+  }
+
+  .collection-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .reference-shelf .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .announcement {
+    height: 34px;
+    font-size: 11px;
+  }
+
+  .announcement-right {
+    display: none;
+  }
+
+  .header-inner .logo small {
+    font-size: 7px;
+    letter-spacing: 0.08em;
+  }
+
+  .header-quick-search input,
+  .header-quick-search button {
+    font-size: 14px;
+  }
+
+  .header-inner .main-nav,
+  .age-menu > button {
+    font-size: 16px;
+  }
+
+  .wonder-hero .hero-inner {
+    min-height: 0;
+    padding-top: 35px;
+  }
+
+  .wonder-hero .hero-eyebrow {
+    font-size: 11px;
+  }
+
+  .wonder-hero h1 {
+    font-size: clamp(43px, 11.5vw, 65px);
+  }
+
+  .wonder-hero .hero-copy > p {
+    font-size: 16px;
+  }
+
+  .wonder-hero .hero-buttons .button {
+    font-size: 15px;
+    min-height: 49px;
+  }
+
+  .wonder-hero .hero-secondary {
+    font-size: 13px;
+  }
+
+  .finder-intro .eyebrow,
+  .play-finder label {
+    font-size: 12px;
+  }
+
+  .finder-intro h2 {
+    font-size: 26px;
+  }
+
+  .play-finder select,
+  .play-finder .button {
+    font-size: 14px;
+    min-width: 0;
+  }
+
+  .play-finder label {
+    width: 100%;
+  }
+
+  .trust-strip {
+    font-size: 12px;
+  }
+
+  .reference-shelf {
+    padding-block: 48px;
+  }
+
+  .reference-shelf > .section-heading {
+    align-items: center;
+  }
+
+  .reference-shelf .section-heading h2,
+  .collections-section .section-heading h2 {
+    font-size: 31px;
+  }
+
+  .reference-shelf .section-heading .button {
+    font-size: 13px;
+    max-width: 125px;
+    padding: 10px;
+  }
+
+  .reference-shelf .product-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .shop-product-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .product-card {
+    display: grid;
+    grid-template-columns: minmax(108px, 39%) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    gap: 0 13px;
+    min-height: 190px;
+    padding: 9px;
+  }
+
+  .product-art {
+    grid-column: 1;
+    grid-row: 1 / 5;
+    height: 100%;
+    min-height: 180px;
+    aspect-ratio: auto;
+  }
+
+  .product-art img {
+    padding-inline: 0;
+  }
+
+  .product-meta,
+  .product-card h3,
+  .product-tagline,
+  .product-bottom {
+    grid-column: 2;
+  }
+
+  .product-card h3 {
+    font-size: 18px;
+  }
+
+  .product-age {
+    font-size: 11px;
+  }
+
+  .product-meta {
+    font-size: 11px;
+    flex-wrap: wrap;
+    margin: 4px 0 7px;
+  }
+
+  .compare-button span {
+    font-size: 11px;
+  }
+
+  .product-tagline {
+    font-size: 13px;
+    min-height: 0;
+    margin-block: 5px 10px;
+  }
+
+  .product-bottom .prices {
+    font-size: 18px;
+  }
+
+  .product-bottom .prices del {
+    font-size: 12px;
+  }
+
+  .product-bottom .add-button {
+    font-size: 13px;
+    min-height: 40px;
+  }
+
+  .collections-section {
+    padding-block: 46px;
+  }
+
+  .collection-grid {
+    gap: 12px;
+  }
+
+  .collection-tile {
+    display: block;
+  }
+
+  .collection-arch,
+  .collection-tile:last-child .collection-arch {
+    height: 145px;
+  }
+
+  .collection-arch > img {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+
+  .collection-caption,
+  .collection-tile:last-child .collection-caption {
+    padding: 13px 14px 17px;
+  }
+
+  .collection-tile h3 {
+    font-size: 17px;
+    margin-bottom: 7px;
+  }
+
+  .collection-tile p {
+    font-size: 13px;
+    margin-bottom: 0;
+  }
+
+  .collection-tile:last-child {
+    display: grid;
+    grid-template-columns: 35% 1fr;
+  }
+
+  .collection-tile:last-child .collection-caption > svg {
+    display: block;
+    right: 18px;
+    bottom: 16px;
+  }
+
+  .gift-copy p,
+  .values-title > p,
+  .value-note p,
+  .journal-card p {
+    font-size: 14px;
+  }
+
+  .value-note {
+    min-height: 230px;
+  }
+
+  .value-note h3 {
+    font-size: 19px;
+  }
+
+  .newsletter {
+    gap: 24px;
+  }
+
+  .footer-main {
+    gap: 28px;
+  }
+}
+
+@media (max-width: 390px) {
+  .reference-shelf .section-heading .button {
+    max-width: 108px;
+    font-size: 12px;
+  }
+
+  .product-meta .compare-button span {
+    display: none;
+  }
+}
