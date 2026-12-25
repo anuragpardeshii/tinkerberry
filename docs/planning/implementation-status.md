@@ -102,7 +102,7 @@ The brand deliberately speaks to parents while celebrating children's creativity
 
 ## PostgreSQL migration
 
-The confirmed stack is React + Go + PostgreSQL, superseding the original plan's MongoDB sections. SQL migrations live in `server/internal/shop/migrations` and run atomically under a startup advisory lock. Unique SKU/slug/idempotency constraints, nonnegative stock constraints and stock-ledger foreign keys enforce core invariants. Product editorial data and order snapshots use JSONB while searchable identities, inventory, revisions, timestamps, sessions, enquiries and audit metadata use SQL columns. The current MVP still loads at most 500 listings / 200 orders.
+The confirmed stack is React + Go + PostgreSQL, superseding the original plan's MongoDB sections. SQL migrations live in `backend/internal/shop/migrations` and run atomically under a startup advisory lock. Unique SKU/slug/idempotency constraints, nonnegative stock constraints and stock-ledger foreign keys enforce core invariants. Product editorial data and order snapshots use JSONB while searchable identities, inventory, revisions, timestamps, sessions, enquiries and audit metadata use SQL columns. The current MVP still loads at most 500 listings / 200 orders.
 
 A read-only Mongo export script and atomic empty-destination importer preserve IDs, drafts/live snapshots, inventory, orders (including access hashes), enquiries and history. Admin sessions are invalidated at cutover. Existing Mongo data is not deleted. See [migration instructions](../postgresql-migration.md).
 

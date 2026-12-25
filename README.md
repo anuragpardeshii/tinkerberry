@@ -8,7 +8,7 @@ Requirements: Node.js **22.12+** (tested with 24), Go **1.25+**, Docker with Com
 
 ```bash
 npm ci
-npm ci --prefix web
+npm ci --prefix frontend
 npm start
 ```
 
@@ -49,14 +49,14 @@ The backend validates publish requirements. Draft images require an authenticate
 ```bash
 npm run build                          # TypeScript check + production React bundle
 npm run format                         # Prettier formatting
-cd server && go test ./...              # Unit tests; integration tests skip without URI
+cd backend && go test ./...             # Unit tests; integration tests skip without URI
 ```
 
 For database integration tests, start PostgreSQL and run from the repository root:
 
 ```bash
 TEST_DATABASE_URL='postgres://tinkerberry:tinkerberry_local@127.0.0.1:5434/tinkerberry?sslmode=disable' \
-  go -C server test -race ./...
+  go -C backend test -race ./...
 ```
 
 Each integration run uses a random test schema and drops only that schema afterwards. Tests cover concurrent checkout, last-unit protection, idempotency, price tampering, multi-line rollback, cancellation, publishing isolation, archived edits, origin enforcement, session expiry and private uploads.
@@ -81,7 +81,7 @@ The Go server can serve the built React bundle itself:
 
 ```bash
 npm run build
-cd server
+cd backend
 DEMO_MODE=true SEED_CATALOG=true go run ./cmd/api
 ```
 
@@ -98,16 +98,16 @@ For real deployment set `DEMO_MODE=false`, `COOKIE_SECURE=true`, a **16+ charact
 ## Project map
 
 ```text
-web/src/                   React storefront and lazy-loaded studio
-web/public/art/            Original SVG artwork (no copied competitor assets)
-web/public/fonts/          Local fonts and OFL licenses
-server/cmd/api/            Go application entry point
-server/internal/shop/      HTTP API, validation, PostgreSQL transactions and tests
-server/data/catalog.json   Eight clearly labelled sample product concepts
-scripts/                   Startup, artwork and font helpers
-tests/                     Browser and accessibility checks
-docs/research/             Imagimake research and sourced product analysis
-docs/planning/             Product plan and implementation status
+frontend/src/                   React storefront and lazy-loaded studio
+frontend/public/art/            Original SVG artwork (no copied competitor assets)
+frontend/public/fonts/          Local fonts and OFL licenses
+backend/cmd/api/               Go application entry point
+backend/internal/shop/         HTTP API, validation, PostgreSQL transactions and tests
+backend/data/catalog.json      Eight clearly labelled sample product concepts
+scripts/                       Startup, artwork and font helpers
+tests/                         Browser and accessibility checks
+docs/research/                 Imagimake research and sourced product analysis
+docs/planning/                 Product plan and implementation status
 ```
 
 ## Scope and next steps

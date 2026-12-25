@@ -7,7 +7,7 @@ import (
 	"log"
 	"os"
 	"time"
-	"tinkerberry/server/internal/shop"
+	"tinkerberry/backend/internal/shop"
 )
 
 func main() {

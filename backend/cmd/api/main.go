@@ -9,7 +9,7 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
-	"tinkerberry/server/internal/shop"
+	"tinkerberry/backend/internal/shop"
 )
 
 func main() {
@@ -33,7 +33,7 @@ func main() {
 			log.Fatal("catalogue seeding failed: ", err)
 		}
 	}
-	cfg := shop.Config{Origin: shop.Env("APP_ORIGIN", "http://localhost:5174,http://127.0.0.1:5174,http://localhost:8080,http://127.0.0.1:8080"), AdminEmail: shop.Env("ADMIN_EMAIL", "admin@tinkerberry.local"), AdminPassword: os.Getenv("ADMIN_PASSWORD"), Uploads: shop.Env("UPLOAD_DIR", "uploads"), WebDir: shop.Env("WEB_DIR", "../web/dist"), Demo: shop.EnvBool("DEMO_MODE"), Secure: shop.EnvBool("COOKIE_SECURE"), APIOnly: shop.EnvBool("API_ONLY")}
+	cfg := shop.Config{Origin: shop.Env("APP_ORIGIN", "http://localhost:5174,http://127.0.0.1:5174,http://localhost:8080,http://127.0.0.1:8080"), AdminEmail: shop.Env("ADMIN_EMAIL", "admin@tinkerberry.local"), AdminPassword: os.Getenv("ADMIN_PASSWORD"), Uploads: shop.Env("UPLOAD_DIR", "uploads"), WebDir: shop.Env("WEB_DIR", "../frontend/dist"), Demo: shop.EnvBool("DEMO_MODE"), Secure: shop.EnvBool("COOKIE_SECURE"), APIOnly: shop.EnvBool("API_ONLY")}
 	app, err := shop.NewServer(store, cfg)
 	if err != nil {
 		log.Fatal(err)

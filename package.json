@@ -2,12 +2,12 @@
   "name": "tinkerberry",
   "private": true,
   "scripts": {
-    "dev": "npm --prefix web run dev",
-    "build": "npm --prefix web run build",
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
     "test:e2e": "node tests/e2e.mjs",
     "start": "node scripts/dev.mjs",
-    "format": "prettier --write web/src web/*.ts web/*.json tests scripts/*.mjs",
-    "test:api": "cd server && go test ./...",
+    "format": "prettier --write frontend/src frontend/*.ts frontend/*.json tests scripts/*.mjs",
+    "test:api": "cd backend && go test ./...",
     "test:a11y": "node tests/accessibility.mjs",
     "test:deployment": "node --test tests/deployment.test.mjs"
   },

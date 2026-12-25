@@ -27,8 +27,8 @@ function run(cmd, args, cwd = root) {
   const r = spawnSync(cmd, args, { cwd, env, stdio: "inherit" });
   if (r.status !== 0) process.exit(r.status || 1);
 }
-if (!existsSync(path.join(root, "web/node_modules")))
-  run("npm", ["ci", "--prefix", "web"]);
+if (!existsSync(path.join(root, "frontend/node_modules")))
+  run("npm", ["ci", "--prefix", "frontend"]);
 run("docker", [
   "compose",
   "-p",
@@ -39,22 +39,22 @@ run("docker", [
   "postgres",
 ]);
 
-mkdirSync(path.join(root, "server/bin"), { recursive: true });
+mkdirSync(path.join(root, "backend/bin"), { recursive: true });
 run(
   "go",
   ["build", "-o", "bin/tinkerberry", "./cmd/api"],
-  path.join(root, "server"),
+  path.join(root, "backend"),
 );
 const children = [
   spawn("./bin/tinkerberry", [], {
-    cwd: path.join(root, "server"),
+    cwd: path.join(root, "backend"),
     env,
     stdio: "inherit",
   }),
   spawn(
     process.execPath,
     ["node_modules/vite/bin/vite.js", "--host", "127.0.0.1", "--port", port],
-    { cwd: path.join(root, "web"), env, stdio: "inherit" },
+    { cwd: path.join(root, "frontend"), env, stdio: "inherit" },
   ),
 ];
 let stopping = false;

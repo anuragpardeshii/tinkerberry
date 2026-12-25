@@ -1,7 +1,7 @@
 from urllib.request import Request, urlopen
 from pathlib import Path
 import re
-root=Path(__file__).resolve().parents[1]/'web/public/fonts'
+root=Path(__file__).resolve().parents[1]/'frontend/public/fonts'
 root.mkdir(parents=True,exist_ok=True)
 url='https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,wght@0,400;0,500;0,600;0,650;1,400;1,500&display=swap'
 css=urlopen(Request(url,headers={'User-Agent':'Mozilla/5.0'}),timeout=30).read().decode()

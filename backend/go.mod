@@ -1,4 +1,4 @@
-module tinkerberry/server
+module tinkerberry/backend
 
 go 1.25.0
 

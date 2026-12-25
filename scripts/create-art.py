@@ -1,6 +1,6 @@
 from pathlib import Path
 import json
-art=Path('web/public/art')
+art=Path('frontend/public/art')
 header='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 540" fill="none">'
 shadow='<defs><filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#263f32" flood-opacity=".13"/></filter><pattern id="speckle" width="16" height="19" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".8" fill="#fff" opacity=".2"/><circle cx="10" cy="12" r=".6" fill="#213f31" opacity=".08"/></pattern></defs>'
 def star(x,y,s=1,color='#fff8d5'):
@@ -40,5 +40,5 @@ for i,p in enumerate(products):
  svg=header+shadow+f'''<ellipse cx="302" cy="473" rx="143" ry="17" fill="#1f3a2d" opacity=".07"/><g transform="rotate({-5 if i%2==0 else 5} 300 270)" filter="url(#shadow)"><path d="M141 105 174 84H440v349l-33 23H141Z" fill="#d4b586"/><path d="m141 105 33-21h266l-33 21Z" fill="#fff4db"/><path d="m407 105 33-21v349l-33 23Z" fill="#cfaf80"/><rect x="141" y="105" width="266" height="351" rx="3" fill="{bg}"/><path d="M141 105h266v72H141Z" fill="{'#edb94c' if i%3==0 else '#719984' if i%3==1 else '#a99ac7'}"/><text x="274" y="135" text-anchor="middle" fill="#263e31" font-family="Georgia,serif" font-size="18" font-weight="bold">tinkerberry.</text><text x="274" y="158" text-anchor="middle" fill="#263e31" font-family="Arial,sans-serif" font-size="8" letter-spacing="2">SMALL HANDS. BIG IDEAS.</text>{motif}<rect x="157" y="396" width="234" height="45" rx="2" fill="#fffaf0"/><text x="274" y="415" text-anchor="middle" fill="#294637" font-family="Georgia,serif" font-size="{'15' if len(name)>24 else '17'}" font-weight="bold">{name.replace('&','&amp;')}</text><text x="274" y="432" text-anchor="middle" fill="#55715d" font-family="Arial,sans-serif" font-size="9" letter-spacing="1.5">{amin//12}+ YEARS · LITTLE BOX, BIG WONDER</text></g>'''+star(108,175,.65,'#d3b25c')+star(467,357,.55,'#c498b4')+'</svg>'
  (art/(file+'.svg')).write_text(svg)
  seed.append(dict(name=name,slug=file if file!='wild' else 'wild-and-wonderful',sku=f'TB-{100+i}',category=cat,tagline=tag,description=f'{tag} {name} is a hands-on invitation to slow down, follow a little curiosity and make something together. With easy starting points and room for their own ideas, this activity turns ordinary afternoons into small adventures.',price=price,mrp=mrp,ageMin=amin,ageMax=amax,minutes=minutes,help=help_,image=f'/art/{file}.svg',color=bg,badge=badge,skills=skills,contents=contents,steps=steps,warning='Concept product for this demo catalogue. Final age suitability, materials and safety certification must be verified before sale. Small parts: keep away from children under 3.',materials=materials,featured=i<4))
-Path('server/data/catalog.json').write_text(json.dumps(seed,indent=2)+'\n')
+Path('backend/data/catalog.json').write_text(json.dumps(seed,indent=2)+'\n')
 print('Created 10 original SVG assets and 8 concept products.')

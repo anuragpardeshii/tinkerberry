@@ -1,5 +1,5 @@
 node_modules/
-web/dist/
+frontend/dist/
 .env
 .env.local
 .env.*
@@ -9,8 +9,8 @@ web/dist/
 .agents/
 .codex/
 .aws/
-server/bin/
-server/uploads/
+backend/bin/
+backend/uploads/
 test-results/
 *.log
 .DS_Store

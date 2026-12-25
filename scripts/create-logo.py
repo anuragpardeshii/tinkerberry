@@ -1,7 +1,7 @@
 """Generate the standalone, outlined Tinkerberry logo (requires fonttools).
 
 Run from any directory: python3 scripts/create-logo.py
-Typeface licenses are in web/public/fonts. The output has no font dependencies.
+Typeface licenses are in frontend/public/fonts. The output has no font dependencies.
 """
 from pathlib import Path
 from html import escape
@@ -10,7 +10,7 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 
 ROOT = Path(__file__).resolve().parents[1]
-FONTS = ROOT / 'web/public/fonts'
+FONTS = ROOT / 'frontend/public/fonts'
 
 def lettering(text, font_file, size, tracking, x, baseline):
     font = TTFont(FONTS / font_file)
@@ -41,6 +41,6 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="144" v
   <path id="tagline" fill="#275c49" d="{escape(tag, quote=True)}"/>
 </svg>
 '''
-output = ROOT / 'web/public/art/logo.svg'
+output = ROOT / 'frontend/public/art/logo.svg'
 output.write_text(svg)
 print(f'Created {output.relative_to(ROOT)} ({width} × 144, transparent, outlined lettering)')

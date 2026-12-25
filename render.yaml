@@ -5,7 +5,7 @@ services:
     name: tinkerberry-api
     runtime: go
     plan: starter
-    rootDir: server
+    rootDir: backend
     buildCommand: go build -tags netgo -ldflags "-s -w" -o bin/tinkerberry ./cmd/api
     startCommand: ./bin/tinkerberry
     healthCheckPath: /api/v1/health

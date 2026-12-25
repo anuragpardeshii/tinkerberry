@@ -27,7 +27,7 @@ The import tool preserves product IDs, draft/live content, stock/revisions, orde
 
    ```bash
    DATABASE_URL='postgres://tinkerberry:tinkerberry_local@127.0.0.1:5434/tinkerberry?sslmode=disable' \
-     go -C server run ./cmd/import-mongo /tmp/tinkerberry-mongo-export.json
+     go -C backend run ./cmd/import-mongo /tmp/tinkerberry-mongo-export.json
    ```
 
    For Render, use its external connection URL with TLS when importing from your machine. Enter credentials through your shell's secure environment workflow instead of saving them in commands or source files. Switch the API to Render's internal URL after import. The importer supports JSON archives up to 100 MiB; larger stores need a streaming/batched migration plan.

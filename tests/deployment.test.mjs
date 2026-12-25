@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { getTransformedRoutes } from "@vercel/routing-utils";
 import { test } from "node:test";
-const configFile = new URL("../web/vercel.mjs", import.meta.url).href;
+const configFile = new URL("../frontend/vercel.mjs", import.meta.url).href;
 let importNumber = 0;
 async function load(value) {
   const previous = process.env.BACKEND_URL;
