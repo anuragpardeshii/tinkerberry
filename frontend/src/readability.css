@@ -328,6 +328,13 @@ label small {
   background: #ffda49;
 }
 
+/* Keep the story and journal aligned with the centered collections above. */
+.play-values,
+.journal-section > .section {
+  max-width: calc(1500px + var(--page-gutter) + var(--page-gutter));
+  margin-inline: auto;
+}
+
 .value-note {
   min-height: 265px;
 }
