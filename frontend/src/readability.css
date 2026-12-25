@@ -163,11 +163,25 @@ label small {
 
 /* Bigger illustrations and clearer product information make the cards feel like a toy shelf. */
 .reference-shelf {
-  grid-template-columns: minmax(210px, 0.85fr) minmax(0, 4fr);
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(260px, 330px)
+    minmax(0, 1140px)
+    minmax(0, 1fr);
   gap: 30px;
   background-color: #fffdf8;
   background-image: radial-gradient(#e9e2cd 0.75px, transparent 0.75px);
   background-size: 22px 22px;
+}
+
+.reference-shelf > .section-heading {
+  grid-column: 2;
+}
+
+.reference-shelf > .product-grid,
+.reference-shelf > .loading-state,
+.reference-shelf > .empty-state {
+  grid-column: 3;
 }
 
 .reference-shelf .section-heading > p {
@@ -245,8 +259,15 @@ label small {
 }
 
 .collections-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1500px) minmax(0, 1fr);
   background: #eaf1e7;
   padding-block: 64px;
+}
+
+.collections-section > .section-heading,
+.collections-section > .collection-grid {
+  grid-column: 2;
 }
 
 .collections-section .section-heading > p {
@@ -470,6 +491,25 @@ table {
 th {
   font-size: 12px;
   font-weight: 700;
+}
+
+@media (min-width: 1151px) and (max-width: 1450px) {
+  .reference-shelf {
+    display: block;
+  }
+
+  .reference-shelf > .section-heading {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 26px;
+  }
+
+  .reference-shelf .section-heading h2 br,
+  .reference-shelf .section-heading h2 .spark,
+  .reference-shelf .section-heading > p {
+    display: none;
+  }
 }
 
 @media (max-width: 1150px) {
